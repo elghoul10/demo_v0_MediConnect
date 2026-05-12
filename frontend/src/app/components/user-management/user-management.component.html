@@ -1,0 +1,675 @@
+<div class="user-management-wrapper">
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="mini-stat">
+            <div class="mini-stat-icon" style="background: rgba(107, 127, 255, 0.1); color: var(--primary-color);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+            </div>
+            <div class="mini-stat-content">
+                <h4>{{stats.total}}</h4>
+                <p>Total Utilisateurs</p>
+            </div>
+        </div>
+        <div class="mini-stat">
+            <div class="mini-stat-icon" style="background: rgba(72, 187, 120, 0.1); color: var(--success-color);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
+            <div class="mini-stat-content">
+                <h4>{{stats.active}}</h4>
+                <p>Actifs (Page)</p>
+            </div>
+        </div>
+        <div class="mini-stat">
+            <div class="mini-stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning-color);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+            </div>
+            <div class="mini-stat-content">
+                <h4>{{filteredUsers.length}}</h4>
+                <p>Filtrés</p>
+            </div>
+        </div>
+        <div class="mini-stat">
+            <div class="mini-stat-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger-color);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="15" y1="9" x2="9" y2="15"></line>
+                    <line x1="9" y1="9" x2="15" y2="15"></line>
+                </svg>
+            </div>
+            <div class="mini-stat-content">
+                <h4>{{stats.blocked}}</h4>
+                <p>Bloqués (Page)</p>
+            </div>
+        </div>
+        <div class="mini-stat clickable" (click)="setTab('requests')">
+            <div class="mini-stat-icon" style="background: rgba(107, 127, 255, 0.1); color: var(--primary-color);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <line x1="19" y1="8" x2="19" y2="14"></line>
+                    <line x1="22" y1="11" x2="16" y2="11"></line>
+                </svg>
+            </div>
+            <div class="mini-stat-content">
+                <h4>{{stats.pending}}</h4>
+                <p>Demandes Pro</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tabs-container">
+        <button class="nav-tab" [class.active]="currentTab === 'users'" (click)="setTab('users')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            Utilisateurs
+        </button>
+        <button class="nav-tab" [class.active]="currentTab === 'requests'" (click)="setTab('requests')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <line x1="19" y1="8" x2="19" y2="14"></line>
+                <line x1="22" y1="11" x2="16" y2="11"></line>
+            </svg>
+            Demandes Pros
+            <span class="badge" *ngIf="stats.pending > 0">{{stats.pending}}</span>
+        </button>
+    </div>
+
+    <div *ngIf="currentTab === 'users'">
+        <div class="control-panel">
+            <div class="search-box">
+                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <input type="text" placeholder="Rechercher par nom, email, téléphone, ID..." [value]="searchTerm"
+                    (input)="onSearch($event)">
+            </div>
+            <div class="filters">
+                <button class="filter-btn" [class.active]="currentFilter === 'all'" (click)="setFilter('all')">
+                    Tous
+                </button>
+                <button class="filter-btn" [class.active]="currentFilter === 'active'" (click)="setFilter('active')">
+                    Actifs
+                </button>
+                <button class="filter-btn" [class.active]="currentFilter === 'blocked'" (click)="setFilter('blocked')">
+                    Bloqués
+                </button>
+                <button class="btn btn-export" (click)="exportUsers()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Exporter
+                </button>
+                <button class="btn btn-primary" (click)="openModal('createUser')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Nouveau
+                </button>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="table-container">
+            <div class="table-header">
+                <div>
+                    <h3 class="table-title">Liste des Utilisateurs</h3>
+                    <p class="table-info">Affichage de {{filteredUsers.length}} utilisateurs sur {{totalItems}} au total
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div class="bulk-actions" [class.active]="selectedUsers.size > 0">
+                <span class="bulk-actions-text"><span>{{selectedUsers.size}}</span> utilisateur(s) sélectionné(s)</span>
+                <button class="bulk-btn bulk-btn-block" (click)="bulkBlock()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    Bloquer
+                </button>
+                <button class="bulk-btn bulk-btn-delete" (click)="bulkDelete()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    Supprimer
+                </button>
+            </div>
+
+            <div class="users-table-wrapper">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th class="checkbox-cell">
+                                <input type="checkbox" class="checkbox-input" [checked]="isAllSelected()"
+                                    (change)="toggleSelectAll()">
+                            </th>
+                            <th>ID</th>
+                            <th>Utilisateur</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                            <th style="min-width: 140px;">Rôles</th>
+                            <th>Statut</th>
+                            <th>Inscription</th>
+                            <th class="actions-col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (user of filteredUsers; track user.id) {
+                        <tr [class.selected]="selectedUsers.has(user.id)" [class.blocked-row]="!user.enabled">
+                            <td class="checkbox-cell">
+                                <input type="checkbox" class="checkbox-input" [checked]="selectedUsers.has(user.id)"
+                                    (change)="toggleUserSelection(user.id)">
+                            </td>
+                            <td class="id-cell"><strong>#{{user.id.substring(0, 5)}}</strong></td>
+                            <td>
+                                <div class="user-cell">
+                                    <div class="user-avatar-table" [style.background]="user.enabled ? '' : '#FED7D7'">
+                                        <img *ngIf="user.photoUrl" [src]="user.photoUrl" alt="Avatar"
+                                            class="avatar-img-table">
+                                        <span *ngIf="!user.photoUrl">{{ getInitials(user) }}</span>
+                                    </div>
+                                    <div class="user-details">
+                                        <h5>{{user.firstName}} {{user.lastName}}</h5>
+                                        <span class="user-username">{{ '@' }}{{user.username}}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{user.email}}</td>
+                            <td>{{user.phone || '-'}}</td>
+                            <td>
+                                <div class="roles-container" style="display: flex; flex-wrap: wrap; gap: 4px;">
+                                    @for (role of user.roles; track role) {
+                                    <span class="role-badge" [class.role-admin]="role === 'ROLE_ADMIN'"
+                                        [class.role-professional]="role === 'ROLE_PROFESSIONAL'"
+                                        [class.role-user]="role === 'ROLE_USER'">
+                                        {{role.replace('ROLE_', '')}}
+                                    </span>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge" [class.status-active]="user.enabled"
+                                    [class.status-blocked]="!user.enabled">
+                                    ● {{user.enabled ? 'Actif' : 'Bloqué'}}
+                                </span>
+                            </td>
+                            <td class="date-cell">{{user.createdTimestamp | date:'dd MMM yyyy'}}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="actions-menu-btn" (click)="toggleActionsMenu($event, user.id)">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                            <path
+                                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                                            </path>
+                                        </svg>
+                                        Actions
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <polyline points="6 9 12 15 18 9"></polyline>
+                                        </svg>
+                                    </button>
+                                    <div class="actions-dropdown" [class.active]="activeDropdownId === user.id">
+                                        <div class="action-item edit" (click)="openModal('editUser', user)">
+                                            <span class="action-icon">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="2">
+                                                    <path
+                                                        d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7">
+                                                    </path>
+                                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z">
+                                                    </path>
+                                                </svg>
+                                            </span>
+                                            <span>Modifier</span>
+                                        </div>
+                                        <div class="action-item role" (click)="openRoleModal(user)">
+                                            <span class="action-icon">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="2">
+                                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                                </svg>
+                                            </span>
+                                            <span>Gérer Rôles</span>
+                                        </div>
+                                        <div class="action-divider"></div>
+                                        <div class="action-item block" *ngIf="user.enabled"
+                                            (click)="blockUser(user.id)">
+                                            <span class="action-icon">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="2">
+                                                    <circle cx="12" cy="12" r="10"></circle>
+                                                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                                                </svg>
+                                            </span>
+                                            <span>Bloquer</span>
+                                        </div>
+                                        <div class="action-item unblock" *ngIf="!user.enabled"
+                                            (click)="unblockUser(user.id)">
+                                            <span class="action-icon">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="2">
+                                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                                </svg>
+                                            </span>
+                                            <span>Débloquer</span>
+                                        </div>
+                                        <div class="action-item delete" (click)="deleteUser(user.id)">
+                                            <span class="action-icon">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="2">
+                                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                                    <path
+                                                        d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                                                    </path>
+                                                </svg>
+                                            </span>
+                                            <span>Supprimer</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button class="page-btn" [disabled]="currentPage === 0" (click)="changePage('prev')">❮</button>
+                @for (p of pages; track p) {
+                <button class="page-btn" [class.active]="currentPage === p" (click)="goToPage(p)">{{p + 1}}</button>
+                }
+                <button class="page-btn" [disabled]="currentPage >= totalPages - 1"
+                    (click)="changePage('next')">❯</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Requests Table View -->
+    <div class="table-container" *ngIf="currentTab === 'requests'">
+        <div class="table-header">
+            <div>
+                <h3 class="table-title">Demandes d'Inscription Professionnelle</h3>
+                <p class="table-info">Ces comptes en attente seront créés une fois approuvés.</p>
+            </div>
+        </div>
+
+        <div class="users-table-wrapper">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>Candidat</th>
+                        <th>Email</th>
+                        <th>Téléphone</th>
+                        <th>Spécialité</th>
+                        <th>Expérience</th>
+                        <th>Date Demande</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (req of pendingRequests; track req.id) {
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar-table" style="background: #48BB78;">
+                                    <img *ngIf="req.photoUrl" [src]="req.photoUrl" alt="Avatar"
+                                        class="avatar-img-table">
+                                    <span *ngIf="!req.photoUrl">{{ getInitials(req) }}</span>
+                                </div>
+                                <div class="user-details">
+                                    <h5>{{req.firstName}} {{req.lastName}}</h5>
+                                    <span class="user-username">{{ '@' }}{{req.username}}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{req.email}}</td>
+                        <td>{{req.phone || '-'}}</td>
+                        <td>
+                            <span class="specialty-badge">{{getCategoryName(req.specialtyId)}}</span>
+                        </td>
+                        <td>{{req.experience}} ans</td>
+                        <td>{{req.createdAt | date:'dd/MM/yyyy HH:mm'}}</td>
+                        <td>
+                            <div class="action-buttons-compact">
+                                <button class="btn-approve" (click)="approveRequest(req.id)" title="Approuver">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                    Approuver
+                                </button>
+                                <button class="btn-reject" (click)="rejectRequest(req.id)" title="Rejeter">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <div class="empty-content">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#A0AEC0"
+                                    stroke-width="1.5">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                </svg>
+                                <p>Aucune demande en attente</p>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit User Modal -->
+<div class="modal-overlay" [class.active]="isUserModalOpen" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>
+                @if (modalType === 'createUser') {
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="8.5" cy="7" r="4"></circle>
+                    <line x1="20" y1="8" x2="20" y2="14"></line>
+                    <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+                Créer un Utilisateur
+                } @else {
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                Modifier Utilisateur {{currentUserId}}
+                }
+            </h2>
+            <button class="close-modal-btn" (click)="closeModal()" aria-label="Fermer">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="userForm">
+                <!-- Section: Personal Info -->
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <span class="section-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </span>
+                        Informations Personnelles
+                    </h3>
+
+                    <!-- New: Avatar Upload -->
+                    <div class="avatar-upload-container">
+                        <div class="avatar-preview">
+                            <img *ngIf="photoPreview" [src]="photoPreview" alt="Preview">
+                            <span *ngIf="!photoPreview">{{ getInitials(newUser) }}</span>
+                        </div>
+                        <div class="avatar-upload-controls">
+                            <label class="btn btn-cancel"
+                                style="padding: 0.5rem 1rem; font-size: 0.8rem; margin-bottom: 0;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                Choisir Photo
+                                <input type="file" (change)="onFileSelected($event)" accept="image/*"
+                                    style="display: none;">
+                            </label>
+                            <p class="field-hint">JPG, PNG ou WebP. Max 2MB.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Prénom *</label>
+                            <div class="input-wrapper">
+                                <span class="field-icon"></span>
+                                <input type="text" class="form-input" placeholder="Ex: Mohamed" name="firstName"
+                                    [(ngModel)]="newUser.firstName" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nom *</label>
+                            <div class="input-wrapper">
+                                <span class="field-icon"></span>
+                                <input type="text" class="form-input" placeholder="Ex: Salah" name="lastName"
+                                    [(ngModel)]="newUser.lastName" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Email Professionnel *</label>
+                            <div class="input-wrapper">
+                                <span class="field-icon">{{ '@' }}</span>
+                                <input type="email" class="form-input" placeholder="mohamed.salah{{ '@' }}email.com"
+                                    name="email" [(ngModel)]="newUser.email" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nom d'utilisateur *</label>
+                            <div class="input-wrapper">
+                                <span class="field-icon">👤</span>
+                                <input type="text" class="form-input" name="username" [(ngModel)]="newUser.username"
+                                    placeholder="m.salah" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Numéro de Téléphone</label>
+                            <div class="input-wrapper">
+                                <span class="field-icon">📞</span>
+                                <input type="tel" class="form-input" placeholder="+216 20 123 456" name="phone"
+                                    [(ngModel)]="newUser.phone">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Divider -->
+                <div class="form-divider"></div>
+
+                <!-- Section: Account & Access -->
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <span class="section-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </span>
+                        Accès & Rôles
+                    </h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Rôle Système *</label>
+                            <div class="input-wrapper">
+                                <span class="field-icon">🎭</span>
+                                <select class="form-select" name="role" [(ngModel)]="newUser.roles[0]" required>
+                                    <option value="ROLE_USER">👤 Utilisateur</option>
+                                    <option value="ROLE_PROFESSIONAL">💼 Professionnel</option>
+                                    <option value="ROLE_ADMIN">👑 Administrateur</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Statut Initial *</label>
+                            <div class="input-wrapper">
+                                <span class="field-icon">●</span>
+                                <select class="form-select" name="enabled" [(ngModel)]="newUser.enabled" required>
+                                    <option [ngValue]="true">✓ Actif immédiatement</option>
+                                    <option [ngValue]="false">🚫 Bloqué par défaut</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (modalType === 'createUser') {
+                <!-- Divider -->
+                <div class="form-divider"></div>
+
+                <!-- Section: Security -->
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <span class="section-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                        </span>
+                        Sécurité du Compte
+                    </h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Mot de passe *</label>
+                            <div class="input-wrapper">
+                                <span class="field-icon">🔒</span>
+                                <input type="password" class="form-input" placeholder="••••••••" name="password"
+                                    [(ngModel)]="newUser.password" required (input)="onPasswordInput($event)">
+                            </div>
+                            <div class="password-strength-bar">
+                                <div class="bar-fill" [class.weak]="passwordStrength === 'weak'"
+                                    [class.medium]="passwordStrength === 'medium'"
+                                    [class.strong]="passwordStrength === 'strong'"></div>
+                            </div>
+                            <p class="field-hint">Minimum 8 caractères, incluant majuscules et chiffres.</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Confirmation *</label>
+                            <div class="input-wrapper">
+                                <span class="field-icon">🔒</span>
+                                <input type="password" class="form-input" placeholder="••••••••" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                }
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-cancel" (click)="closeModal()">Annuler</button>
+            <button class="btn btn-submit" (click)="submitUser()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Enregistrer
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Role Management Modal -->
+<div class="modal-overlay" [class.active]="isRoleModalOpen" (click)="closeRoleModal()">
+    <div class="modal role-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header" style="background: linear-gradient(135deg, #6B7FFF, #4A5AE0);">
+            <h2>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                Gérer les Rôles de l'Utilisateur
+            </h2>
+            <button class="close-modal-btn" (click)="closeRoleModal()" aria-label="Fermer">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="current-roles-section">
+                <h3 class="section-title">Rôles Actuels</h3>
+                <div class="roles-grid">
+                    @for (role of userCurrentRoles; track role) {
+                    <div class="role-item-card">
+                        <span class="role-name">{{role}}</span>
+                        <button class="remove-role-btn" (click)="removeRole(role)" title="Retirer ce rôle">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <div class="form-divider" style="margin: 24px 0;"></div>
+
+            <div class="add-role-section">
+                <h3 class="section-title">Ajouter un Rôle</h3>
+                <div class="role-add-controls">
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <select class="form-select" [(ngModel)]="selectedRoleToAdd">
+                            <option value="" disabled selected>Choisir un rôle...</option>
+                            @for (role of availableRoles; track role) {
+                            @if (!userCurrentRoles.includes(role)) {
+                            <option [value]="role">{{role}}</option>
+                            }
+                            }
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" (click)="addRole()" [disabled]="!selectedRoleToAdd">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Ajouter
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-submit" (click)="closeRoleModal()">Terminé</button>
+        </div>
+    </div>
+</div>

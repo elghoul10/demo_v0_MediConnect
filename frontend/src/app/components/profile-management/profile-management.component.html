@@ -1,0 +1,185 @@
+<div class="profile-container">
+    <div class="header-section">
+        <div class="header-content">
+            <h1>Mon Profil</h1>
+            <p>Personnalisez vos informations publiques et gérez vos disponibilités.</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" (click)="saveProfile()" [disabled]="isSaving">
+                <span *ngIf="!isSaving">Enregistrer les modifications</span>
+                <span *ngIf="isSaving">Sauvegarde en cours...</span>
+            </button>
+        </div>
+    </div>
+
+    <div *ngIf="saveSuccess" class="alert alert-success">
+        Profil mis à jour avec succès !
+    </div>
+
+    <div class="loading-overlay" *ngIf="isLoading">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- PROFILE EDITING -->
+    <div class="profile-grid" *ngIf="!isLoading">
+        <!-- Left Column -->
+        <div class="profile-col main-info">
+            <section class="card profile-card-header">
+                <div class="avatar-upload">
+                    <div class="avatar-preview">
+                        <img *ngIf="profile.imageUrl && getProfilePhotoUrl()" [src]="getProfilePhotoUrl()" alt="Avatar">
+                        <span *ngIf="!profile.imageUrl || !getProfilePhotoUrl()" class="initials-placeholder">
+                            {{ getInitials() }}
+                        </span>
+                        <input type="file" id="profile-photo-input" style="display: none;"
+                            (change)="onFileSelected($event)" accept="image/*">
+                        <button class="edit-avatar-btn" (click)="onImageSelected($event)">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z">
+                                </path>
+                                <circle cx="12" cy="13" r="4"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="avatar-info">
+                        <h3>{{ profile.name || 'Votre Nom' }}</h3>
+                        <p>{{ profile.title || 'Votre Titre Professionnel' }}</p>
+                    </div>
+                </div>
+
+                <div class="form-grid mt-4">
+                    <div class="form-group"><label>Nom Complet *</label><input type="text" [(ngModel)]="profile.name">
+                    </div>
+                    <div class="form-group"><label>Titre / Fonction *</label><input type="text"
+                            [(ngModel)]="profile.title"></div>
+                    <div class="form-group"><label>Spécialité</label><input type="text" [(ngModel)]="profile.specialty">
+                    </div>
+                    <div class="form-group"><label>Ville</label><input type="text" [(ngModel)]="profile.city"></div>
+                </div>
+            </section>
+
+            <section class="card mt-4">
+                <h3 class="card-title">Catégorisation</h3>
+                <div class="form-grid">
+                    <div class="form-group"><label>Catégorie</label>
+                        <select [(ngModel)]="profile.category" (change)="onCategoryChange()">
+                            <option *ngFor="let cat of categories" [ngValue]="cat">{{cat.name}}</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Sous-catégorie</label>
+                        <select [(ngModel)]="profile.subCategory">
+                            <option *ngFor="let sub of subCategories" [ngValue]="sub">{{sub.name}}</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card mt-4">
+                <h3 class="card-title">Contenu Détaillé</h3>
+                <div class="form-group mb-4"><label> Bio</label><textarea [(ngModel)]="profile.about"
+                        rows="4"></textarea></div>
+                <div class="structured-section mb-4">
+                    <div class="section-header"><label>Services</label><button class="btn-add-mini"
+                            (click)="addService()">+</button></div>
+                    <div *ngFor="let s of serviceList; let i = index" class="list-item-row">
+                        <input type="text" [(ngModel)]="s.name" class="flex-2">
+                        <input type="text" [(ngModel)]="s.price" class="flex-1">
+                        <button (click)="removeService(i)">×</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card mt-4">
+                <div class="section-header">
+                    <h3 class="card-title">📸 Galerie Photos</h3>
+                    <button class="btn btn-outline-primary btn-sm" (click)="triggerGalleryUpload()">
+                        + Ajouter des photos
+                    </button>
+                    <input type="file" id="gallery-upload-input" style="display: none;"
+                        (change)="onGalleryFilesSelected($event)" accept="image/*" multiple>
+                </div>
+
+                <div class="gallery-grid mt-3" *ngIf="galleryImageIds && galleryImageIds.length > 0">
+                    <div *ngFor="let id of galleryImageIds" class="gallery-item">
+                        <img [src]="getGalleryImageUrl(id)" alt="Gallery Image">
+                        <button class="btn-delete-img" (click)="deleteGalleryImage(id)" title="Supprimer">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path
+                                    d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="empty-gallery" *ngIf="!galleryImageIds || galleryImageIds.length === 0">
+                    <p class="text-muted text-center py-4">Aucune photo dans votre galerie. Partagez votre environnement
+                        de travail !</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Right Column -->
+        <div class="profile-col side-info">
+            <section class="card">
+                <h3 class="card-title">Consultation</h3>
+                <div class="form-group"><label>Prix</label><input type="text" [(ngModel)]="profile.priceInfo"></div>
+                <div class="form-group"><label>Heures de travail moyenne (durée rdv)</label><input type="number"
+                        [(ngModel)]="profile.averageDuration"></div>
+            </section>
+
+            <section class="card mt-4">
+                <h3 class="card-title">Paramètres de Messagerie</h3>
+                <div class="form-group">
+                    <label class="checkbox-container">
+                        <input type="checkbox" [(ngModel)]="profile.allowAllPatientMessages"
+                            (change)="onMessagingSettingsChange()" [disabled]="messagingSettingsLoading">
+                        <span class="checkmark"></span>
+                        <span class="label-text">Autoriser tous les patients à m'envoyer des messages</span>
+                    </label>
+                    <p class="text-xs text-muted mt-2">
+                        Si décoché, seuls les patients dans votre liste "Mes Patients" pourront vous contacter.
+                    </p>
+                </div>
+            </section>
+
+            <section class="card mt-4">
+                <h3 class="card-title">Horaires de travail</h3>
+                <div class="schedule-editor">
+                    <div *ngFor="let day of schedule; let dayIdx = index" class="day-row">
+                        <div class="day-header">
+                            <label class="day-check">
+                                <input type="checkbox" [(ngModel)]="day.enabled">
+                                {{day.dayName}}
+                            </label>
+                            <button class="btn-add-shift" (click)="addShift(dayIdx)"
+                                [disabled]="!day.enabled">+</button>
+                        </div>
+                        <div class="shifts-container" *ngIf="day.enabled">
+                            <div *ngFor="let shift of day.shifts; let sIdx = index" class="shift-item">
+                                <input type="time" [(ngModel)]="shift.start">
+                                <span>-</span>
+                                <input type="time" [(ngModel)]="shift.end">
+                                <button class="btn-remove-shift" (click)="removeShift(dayIdx, sIdx)">×</button>
+                            </div>
+                            <p class="empty-shift" *ngIf="day.shifts.length === 0">Aucun créneau défini</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card mt-4">
+                <h3 class="card-title">Localisation sur la carte</h3>
+                <p class="text-sm text-muted mb-4">Cliquez sur la carte pour définir votre position exacte.</p>
+                <div id="profile-map" style="height: 300px; border-radius: 12px;"></div>
+                <div class="mt-2 text-xs text-muted" *ngIf="profile.latitude">
+                    Coordonnées: {{profile.latitude | number:'1.6-6'}}, {{profile.longitude | number:'1.6-6'}}
+                </div>
+            </section>
+        </div>
+    </div>
+</div>

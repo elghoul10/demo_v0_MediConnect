@@ -1,0 +1,26 @@
+<div id="toast-container">
+    <div *ngFor="let toast of toasts" class="toast" [class]="toast.type"
+        [style.--duration]="(toast.duration || 6000) / 1000 + 's'">
+        <div class="toast-body">
+            <div class="toast-top">
+                <div class="toast-icon-wrap">{{ toast.icon }}</div>
+                <div class="toast-info">
+                    <div class="toast-header-row">
+                        <span class="toast-label">{{ toast.label }}</span>
+                        <span class="toast-time">{{ getTimeStr() }}</span>
+                    </div>
+                    <h4 class="toast-title">{{ toast.title }}</h4>
+                    <p class="toast-message">{{ toast.message }}</p>
+                </div>
+            </div>
+            <div *ngIf="toast.actions && toast.actions.length > 0" class="toast-actions">
+                <button *ngFor="let action of toast.actions" class="toast-action" [class]="action.cls"
+                    (click)="action.onClick()">
+                    {{ action.label }}
+                </button>
+            </div>
+        </div>
+        <div class="toast-progress"></div>
+        <button class="toast-close" (click)="dismiss(toast.id)">✕</button>
+    </div>
+</div>

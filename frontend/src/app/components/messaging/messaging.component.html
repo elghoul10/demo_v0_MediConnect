@@ -1,0 +1,204 @@
+<div class="messaging-wrapper">
+    <div class="messaging-container">
+        <!-- LEFT SIDEBAR - CONVERSATIONS -->
+        <aside class="conversations-sidebar">
+            <div class="sidebar-header">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" placeholder="Rechercher une conversation..."
+                        [(ngModel)]="searchQuery">
+                </div>
+
+                <div class="privacy-filters">
+                    <button class="filter-chip" [class.active]="activeFilter === 'all'"
+                        (click)="filterConversations('all')">
+                        Tous <span class="filter-count">{{ conversations.length }}</span>
+                    </button>
+                    <button class="filter-chip" [class.active]="activeFilter === 'patients'"
+                        (click)="filterConversations('patients')">
+                        👥 Patients
+                    </button>
+                    <button class="filter-chip" [class.active]="activeFilter === 'doctors'"
+                        (click)="filterConversations('doctors')">
+                        👨‍⚕️ Médecins
+                    </button>
+                </div>
+            </div>
+
+            <!-- Conversations List -->
+            <div class="conversations-list">
+                <div *ngFor="let conv of filteredConversations()" class="conversation-item"
+                    [class.active]="selectedConversation?.id === conv.id" [class.unread]="conv.unread > 0"
+                    (click)="selectConversation(conv)">
+                    <div class="conv-avatar">
+                        <span>{{ conv.initials }}</span>
+                        <div class="status-dot" [ngClass]="conv.status || 'online'"></div>
+                    </div>
+                    <div class="conv-info">
+                        <div class="conv-header">
+                            <span class="conv-name">
+                                {{ conv.name }}
+                                <span class="conv-tag" [ngClass]="conv.type">{{ conv.type === 'patient' ? 'Patient' :
+                                    conv.tag }}</span>
+                            </span>
+                            <span class="conv-time">{{ conv.time }}</span>
+                        </div>
+                        <div class="conv-preview">
+                            <span class="conv-message">{{ conv.lastMessage }}</span>
+                            <span class="unread-badge" *ngIf="conv.unread > 0">{{ conv.unread }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="empty-conversations" *ngIf="filteredConversations().length === 0">
+                    <div class="empty-icon">💬</div>
+                    <p>Aucune conversation trouvée</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT - CHAT AREA -->
+        <main class="chat-area">
+            <ng-container *ngIf="selectedConversation; else emptyChat">
+                <div class="chat-header">
+                    <div class="chat-user-info">
+                        <div class="chat-avatar">
+                            <span>{{ selectedConversation.initials }}</span>
+                            <div class="status-dot" [ngClass]="selectedConversation.status || 'online'"></div>
+                        </div>
+                        <div class="chat-user-details">
+                            <h3>
+                                {{ selectedConversation.name }}
+                                <span class="conv-tag" [ngClass]="selectedConversation.type">
+                                    {{ selectedConversation.type === 'patient' ? 'Patient' : selectedConversation.tag }}
+                                </span>
+                            </h3>
+                            <div class="chat-user-status">
+                                <span class="status-indicator"
+                                    [ngClass]="selectedConversation.status || 'online'"></span>
+                                {{ selectedConversation.status === 'away' ? 'Absent' : 'En ligne' }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-actions">
+                        <button class="action-btn" title="Appel vidéo">📹</button>
+                        <button class="action-btn" title="Appel audio">📞</button>
+                        <button class="action-btn" title="Informations">ℹ️</button>
+                        <button class="action-btn" (click)="openPrivacySettings()">⚙️</button>
+                    </div>
+                </div>
+
+                <div class="privacy-banner">
+                    <div class="privacy-icon">🔒</div>
+                    <div class="privacy-text">
+                        <strong>Messagerie sécurisée et confidentielle</strong>
+                        <p>Seuls vos patients confirmés peuvent vous contacter. Modifiez vos paramètres à tout moment.
+                        </p>
+                    </div>
+                    <button class="privacy-settings-btn" (click)="openPrivacySettings()">Paramètres</button>
+                </div>
+
+                <div class="messages-area" #messagesArea>
+                    <div *ngFor="let msg of messages" class="message" [class.sent]="msg.senderId === currentUserId"
+                        [class.received]="msg.senderId !== currentUserId">
+                        <div class="message-avatar">{{ msg.senderId === currentUserId ? 'Moi' :
+                            selectedConversation.initials }}</div>
+                        <div class="message-content">
+                            <div class="message-bubble">{{ msg.content }}</div>
+                            <div class="message-meta">
+                                <span>{{ msg.createdAt | date:'HH:mm' }}</span>
+                                <span class="read-status" *ngIf="msg.senderId === currentUserId">
+                                    {{ msg.status === 'READ' ? '✓✓ Lu' : '✓ Envoyé' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="message received" *ngIf="otherTyping">
+                        <div class="message-avatar">...</div>
+                        <div class="message-content">
+                            <div class="message-bubble typing">En train d'écrire...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="message-input-area">
+                    <div class="input-wrapper">
+                        <div class="input-actions">
+                            <button class="input-action-btn">📎</button>
+                            <button class="input-action-btn">🖼️</button>
+                            <button class="input-action-btn">😊</button>
+                        </div>
+                        <textarea class="message-input" placeholder="Écrivez votre message..." rows="1"
+                            [(ngModel)]="newMessageText" (input)="onTyping()"
+                            (keydown.enter)="sendMessage(); $event.preventDefault()"></textarea>
+                        <button class="send-btn" [disabled]="!newMessageText.trim()" (click)="sendMessage()">➤</button>
+                    </div>
+                </div>
+            </ng-container>
+
+            <ng-template #emptyChat>
+                <div class="empty-chat">
+                    <div class="empty-chat-icon">💬</div>
+                    <h3>Votre messagerie médicale</h3>
+                    <p>Sélectionnez une conversation pour commencer à échanger en toute sécurité.</p>
+                </div>
+            </ng-template>
+        </main>
+    </div>
+</div>
+
+<!-- PRIVACY MODAL -->
+<div class="modal-overlay" [class.open]="showPrivacyModal" (click)="closePrivacySettings()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>🔒 Paramètres de confidentialité</h2>
+            <button class="modal-close" (click)="closePrivacySettings()">×</button>
+        </div>
+        <div class="modal-body">
+            <p style="color:var(--medical-muted);font-size:0.9rem;margin-bottom:1.5rem;line-height:1.6;">
+                Choisissez qui peut vous envoyer des messages. Ces paramètres s'appliquent à tous les utilisateurs de
+                MediConnect.
+            </p>
+
+            <div class="privacy-option" [class.active]="currentPrivacySetting === 'PATIENTS_ONLY'"
+                (click)="currentPrivacySetting = 'PATIENTS_ONLY'">
+                <div class="privacy-option-header">
+                    <div class="privacy-option-icon patients">👥</div>
+                    <div class="privacy-option-title">Seulement mes patients</div>
+                </div>
+                <p class="privacy-option-desc">
+                    Seuls les patients qui ont pris un rendez-vous avec vous peuvent vous envoyer des messages.
+                    <strong>Recommandé pour les professionnels.</strong>
+                </p>
+            </div>
+
+            <div class="privacy-option" [class.active]="currentPrivacySetting === 'DOCTORS_ONLY'"
+                (click)="currentPrivacySetting = 'DOCTORS_ONLY'">
+                <div class="privacy-option-header">
+                    <div class="privacy-option-icon doctors">👨‍⚕️</div>
+                    <div class="privacy-option-title">Seulement les médecins</div>
+                </div>
+                <p class="privacy-option-desc">
+                    Seuls les professionnels de santé vérifiés sur MediConnect peuvent vous contacter.
+                </p>
+            </div>
+
+            <div class="privacy-option" [class.active]="currentPrivacySetting === 'EVERYONE'"
+                (click)="currentPrivacySetting = 'EVERYONE'">
+                <div class="privacy-option-header">
+                    <div class="privacy-option-icon all">🌐</div>
+                    <div class="privacy-option-title">Tout le monde</div>
+                </div>
+                <p class="privacy-option-desc">
+                    Tous les utilisateurs de MediConnect peuvent vous contacter.
+                    <strong style="color:var(--warning)">Non recommandé</strong>
+                </p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn modal-btn-cancel" (click)="closePrivacySettings()">Annuler</button>
+            <button class="modal-btn modal-btn-save" (click)="savePrivacySettings()">Enregistrer</button>
+        </div>
+    </div>
+</div>

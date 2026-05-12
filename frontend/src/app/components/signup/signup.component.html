@@ -1,0 +1,538 @@
+<!-- BG Orbs -->
+<div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+<div class="floating-symbols" aria-hidden="true">
+    <div class="fs-dot" *ngFor="let d of dots" [style]="d"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" [class]="'toast ' + toastType + (toastVisible ? ' show' : '')">{{ toastMsg }}</div>
+
+<div class="sg-wrap">
+
+    <!-- HEADER -->
+    <div class="sg-header">
+        <div class="ph-floats-hdr" aria-hidden="true"></div>
+        <div class="sg-logo">
+            <svg width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M2 12h20" />
+                <rect x="8" y="8" width="8" height="8" rx="1" fill="rgba(255,255,255,.15)" stroke="none" />
+            </svg>
+        </div>
+        <h1>Rejoignez MediConnect</h1>
+        <p>انضم إلى منصة الصحة الرائدة في تونس</p>
+    </div>
+
+    <!-- STEPS BAR -->
+    <div class="steps-wrap" *ngIf="currentStep < 5">
+        <div class="steps-track">
+            <div class="steps-fill" [style.width.%]="((currentStep - 1) / 3) * 100"></div>
+        </div>
+        <div class="step-node" [class.active]="currentStep===1" [class.done]="currentStep>1">
+            <div class="step-circle">{{ currentStep > 1 ? '✓' : '1' }}</div>
+            <div class="step-lbl">Type de compte</div>
+        </div>
+        <div class="step-node" [class.active]="currentStep===2" [class.done]="currentStep>2">
+            <div class="step-circle">{{ currentStep > 2 ? '✓' : '2' }}</div>
+            <div class="step-lbl">Informations</div>
+        </div>
+        <div class="step-node" [class.active]="currentStep===3" [class.done]="currentStep>3">
+            <div class="step-circle">{{ currentStep > 3 ? '✓' : '3' }}</div>
+            <div class="step-lbl">Sécurité</div>
+        </div>
+        <div class="step-node" [class.active]="currentStep===4" [class.done]="currentStep>4">
+            <div class="step-circle">{{ currentStep > 4 ? '✓' : '4' }}</div>
+            <div class="step-lbl">Confirmation</div>
+        </div>
+    </div>
+
+    <div class="sg-body">
+
+        <!-- ─── STEP 1 : Type de compte ─── -->
+        <div class="f-step" [class.active]="currentStep===1" *ngIf="currentStep===1">
+            <div class="step-title">Choisissez votre type de compte</div>
+            <div class="acc-types">
+
+                <div class="acc-card" id="acc-patient" [class.sel]="accountType==='patient'"
+                    (click)="selectAccountType('patient')">
+                    <div class="acc-icon ai-blue">
+                        <svg width="32" height="32" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                    </div>
+                    <div class="acc-name">Patient</div>
+                    <div class="acc-desc">Trouvez et réservez des rendez-vous avec des professionnels de santé</div>
+                </div>
+
+                <div class="acc-card" id="acc-professional" [class.sel-em]="accountType==='professional'"
+                    (click)="selectAccountType('professional')">
+                    <div class="acc-icon ai-green">
+                        <svg width="32" height="32" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M4.5 2h1a2 2 0 0 1 2 2v5a4.5 4.5 0 0 0 9 0V4a2 2 0 0 1 2-2h1" />
+                            <path d="M4.5 2v6" />
+                            <path d="M16.5 2v6" />
+                            <circle cx="17" cy="17" r="3" />
+                            <path d="M13.5 13.5A4.5 4.5 0 0 1 17 14" />
+                        </svg>
+                    </div>
+                    <div class="acc-name">Professionnel</div>
+                    <div class="acc-desc">Gérez votre cabinet et vos rendez-vous médicaux en ligne</div>
+                </div>
+
+                <div class="acc-card" id="acc-secretary" [class.sel-vi]="accountType==='secretary'"
+                    (click)="selectAccountType('secretary')">
+                    <div class="acc-icon ai-violet">
+                        <svg width="32" height="32" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" viewBox="0 0 24 24">
+                            <rect x="2" y="4" width="20" height="16" rx="2" />
+                            <path d="M8 2v4M16 2v4M2 10h20" />
+                            <path d="M7 15h2M7 18h8" />
+                        </svg>
+                    </div>
+                    <div class="acc-name">Secrétaire</div>
+                    <div class="acc-desc">Gérez les plannings d'un ou plusieurs médecins</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ─── STEP 2 : Informations ─── -->
+        <div class="f-step" [class.active]="currentStep===2" *ngIf="currentStep===2">
+            <div class="step-title">Vos informations personnelles</div>
+            <div class="role-badge" [class]="'role-badge ' + roleBadgeClass">{{ roleBadgeLabel }}</div>
+
+            <!-- Photo Upload -->
+            <div class="photo-row" (click)="photoInput.click()">
+                <div class="photo-circle">
+                    <svg *ngIf="!photoPreviewUrl" width="28" height="28" fill="none" stroke="#94A3B8" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    <img *ngIf="photoPreviewUrl" [src]="photoPreviewUrl" alt="Photo de profil">
+                </div>
+                <div class="photo-info">
+                    <strong>Photo de profil (facultatif)</strong>
+                    <span>JPG, PNG — Max 5 Mo</span>
+                </div>
+                <input type="file" #photoInput accept="image/*" style="display:none"
+                    (change)="handlePhotoUpload($event)">
+            </div>
+
+            <!-- Username -->
+            <div class="fg">
+                <label>Nom d'utilisateur <span class="req">*</span></label>
+                <div class="inp-wrap">
+                    <span class="inp-ico">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <rect x="2" y="4" width="20" height="16" rx="2" />
+                            <path d="M7 10h.01M7 14h.01M11 10h6M11 14h4" />
+                        </svg>
+                    </span>
+                    <input class="f-input" type="text" name="username" id="fUser" placeholder="ex: ahmed_trabelsi"
+                        [(ngModel)]="formData.username" required #username="ngModel"
+                        [class.valid]="username.valid && username.touched"
+                        [class.invalid]="username.invalid && username.touched">
+                </div>
+                <div class="err-msg" [class.show]="username.invalid && username.touched">Nom d'utilisateur obligatoire
+                    (min. 3 caractères)</div>
+            </div>
+
+            <!-- Prénom + Nom -->
+            <div class="row-2">
+                <div class="fg">
+                    <label>Prénom <span class="req">*</span></label>
+                    <div class="inp-wrap">
+                        <span class="inp-ico"><svg width="16" height="16" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg></span>
+                        <input class="f-input" type="text" name="firstName" placeholder="Prénom"
+                            [(ngModel)]="formData.firstName" required #firstName="ngModel"
+                            [class.valid]="firstName.valid && firstName.touched"
+                            [class.invalid]="firstName.invalid && firstName.touched">
+                    </div>
+                    <div class="err-msg" [class.show]="firstName.invalid && firstName.touched">Prénom obligatoire</div>
+                </div>
+                <div class="fg">
+                    <label>Nom <span class="req">*</span></label>
+                    <div class="inp-wrap">
+                        <span class="inp-ico"><svg width="16" height="16" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg></span>
+                        <input class="f-input" type="text" name="lastName" placeholder="Nom"
+                            [(ngModel)]="formData.lastName" required #lastName="ngModel"
+                            [class.valid]="lastName.valid && lastName.touched"
+                            [class.invalid]="lastName.invalid && lastName.touched">
+                    </div>
+                    <div class="err-msg" [class.show]="lastName.invalid && lastName.touched">Nom obligatoire</div>
+                </div>
+            </div>
+
+            <!-- Sexe + Age -->
+            <div class="row-2">
+                <div class="fg">
+                    <label>Sexe <span class="req">*</span></label>
+                    <div class="inp-wrap">
+                        <span class="inp-ico"><svg width="16" height="16" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v6M12 16v6M2 12h6M16 12h6" />
+                            </svg></span>
+                        <select class="f-input" name="sexe" [(ngModel)]="formData.sexe" required #sexe="ngModel"
+                            [class.valid]="sexe.valid && sexe.touched" [class.invalid]="sexe.invalid && sexe.touched">
+                            <option value="">-- Sélectionner --</option>
+                            <option value="homme">Homme</option>
+                            <option value="femme">Femme</option>
+                            <option value="autre">Autre</option>
+                        </select>
+                    </div>
+                    <div class="err-msg" [class.show]="sexe.invalid && sexe.touched">Sexe obligatoire</div>
+                </div>
+                <div class="fg">
+                    <label>Âge <span class="req">*</span></label>
+                    <div class="inp-wrap">
+                        <span class="inp-ico"><svg width="16" height="16" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <rect x="2" y="10" width="20" height="12" rx="2" />
+                                <path d="M7 10V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4" />
+                                <path d="M12 6V2M8 14h.01M12 14h.01M16 14h.01" />
+                            </svg></span>
+                        <input class="f-input" type="number" name="age" placeholder="ex: 35" min="1" max="120"
+                            [(ngModel)]="formData.age" required #age="ngModel"
+                            [class.valid]="(formData.age ?? 0) >= 1 && (formData.age ?? 0) <= 120 && age.touched"
+                            [class.invalid]="age.invalid && age.touched">
+                    </div>
+                    <div class="err-msg" [class.show]="age.invalid && age.touched">Âge invalide (1–120)</div>
+                </div>
+            </div>
+
+            <!-- Email + Téléphone -->
+            <div class="row-2">
+                <div class="fg">
+                    <label>Email <span class="req">*</span></label>
+                    <div class="inp-wrap">
+                        <span class="inp-ico"><svg width="16" height="16" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <rect x="2" y="4" width="20" height="16" rx="2" />
+                                <polyline points="2,4 12,13 22,4" />
+                            </svg></span>
+                        <input class="f-input" type="email" name="email" placeholder="votre@email.com"
+                            [(ngModel)]="formData.email" required email #email="ngModel"
+                            [class.valid]="email.valid && email.touched"
+                            [class.invalid]="email.invalid && email.touched">
+                    </div>
+                    <div class="err-msg" [class.show]="email.invalid && email.touched">Email invalide</div>
+                </div>
+                <div class="fg">
+                    <label>Téléphone <span class="req">*</span></label>
+                    <div class="inp-wrap">
+                        <span class="inp-ico"><svg width="16" height="16" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <rect x="5" y="2" width="14" height="20" rx="2" />
+                                <path d="M12 18h.01" />
+                            </svg></span>
+                        <input class="f-input" type="tel" name="phone" placeholder="+216 XX XXX XXX"
+                            [(ngModel)]="formData.phone" required #phone="ngModel"
+                            [class.valid]="phone.valid && phone.touched"
+                            [class.invalid]="phone.invalid && phone.touched">
+                    </div>
+                    <div class="err-msg" [class.show]="phone.invalid && phone.touched">Numéro obligatoire</div>
+                </div>
+            </div>
+
+            <!-- PRO FIELDS -->
+            <ng-container *ngIf="accountType==='professional'">
+                <div class="sec-divider">Informations professionnelles</div>
+                <div class="row-2">
+                    <div class="fg">
+                        <label>Spécialité <span class="req">*</span></label>
+                        <div class="inp-wrap">
+                            <span class="inp-ico">🩺</span>
+                            <select class="f-input" name="specialtyId" [(ngModel)]="formData.specialtyId" required
+                                #specialty="ngModel" [class.invalid]="specialty.invalid && specialty.touched">
+                                <option [ngValue]="null" disabled selected>Choisir une spécialité</option>
+                                <option *ngFor="let cat of categories" [value]="cat.id">
+                                    {{ cat.name }} / {{ cat.arabicName }}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="err-msg" [class.show]="specialty.invalid && specialty.touched">Spécialité
+                            obligatoire</div>
+                    </div>
+                    <div class="fg">
+                        <label>Années d'expérience</label>
+                        <div class="inp-wrap">
+                            <span class="inp-ico"><svg width="16" height="16" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                                    <line x1="16" y1="2" x2="16" y2="6" />
+                                    <line x1="8" y1="2" x2="8" y2="6" />
+                                    <line x1="3" y1="10" x2="21" y2="10" />
+                                </svg></span>
+                            <input class="f-input" type="number" name="experience" placeholder="ex: 10" min="0" max="60"
+                                [(ngModel)]="formData.experience">
+                        </div>
+                    </div>
+                </div>
+                <div class="fg">
+                    <label>Adresse du cabinet</label>
+                    <div class="inp-wrap">
+                        <span class="inp-ico"><svg width="16" height="16" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                <circle cx="12" cy="10" r="3" />
+                            </svg></span>
+                        <input class="f-input" type="text" name="address" placeholder="12 Avenue Habib Bourguiba, Tunis"
+                            [(ngModel)]="formData.address">
+                    </div>
+                </div>
+            </ng-container>
+
+            <!-- SECRETARY FIELDS -->
+            <ng-container *ngIf="accountType==='secretary'">
+                <div class="sec-divider">Affectation — Cabinet médecin associé</div>
+                <div class="fg">
+                    <label>Rechercher un médecin (username ou email)</label>
+                    <div class="inp-wrap">
+                        <span class="inp-ico"><svg width="16" height="16" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg></span>
+                        <input class="f-input" type="text" name="doctorSearch"
+                            placeholder="Rechercher par username ou email…" [(ngModel)]="doctorSearchQuery"
+                            (input)="onDoctorSearch()" autocomplete="off">
+                    </div>
+                    <!-- Résultats de recherche -->
+                    <div class="search-results" *ngIf="doctorResults.length > 0">
+                        <div class="search-result-item" *ngFor="let doc of doctorResults" (click)="selectDoctor(doc)">
+                            <div class="dr-avatar">👨‍⚕️</div>
+                            <div class="dr-info">
+                                <strong>{{ doc.firstName }} {{ doc.lastName }}</strong>
+                                <span>{{ doc.email }} · {{ doc.specialty }}</span>
+                            </div>
+                            <svg width="14" height="14" fill="none" stroke="#667EEA" stroke-width="2.5"
+                                viewBox="0 0 24 24">
+                                <polyline points="9 18 15 12 9 6" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="search-empty"
+                        *ngIf="doctorSearchQuery.length > 2 && doctorResults.length === 0 && !doctorSearchLoading">
+                        Aucun médecin trouvé pour "{{ doctorSearchQuery }}"
+                    </div>
+                    <div class="search-loading" *ngIf="doctorSearchLoading">
+                        <span class="spinner"></span> Recherche en cours…
+                    </div>
+                </div>
+                <!-- Médecin sélectionné -->
+                <div class="selected-doctor" *ngIf="selectedDoctor">
+                    <div class="sd-left">
+                        <div class="sd-avatar">👨‍⚕️</div>
+                        <div>
+                            <strong>Dr. {{ selectedDoctor.firstName }} {{ selectedDoctor.lastName }}</strong>
+                            <span>{{ selectedDoctor.specialty }} · {{ selectedDoctor.email }}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="sd-remove" (click)="removeDoctor()" title="Retirer">✕</button>
+                </div>
+            </ng-container>
+
+        </div>
+
+        <!-- ─── STEP 3 : Sécurité ─── -->
+        <div class="f-step" [class.active]="currentStep===3" *ngIf="currentStep===3">
+            <div class="step-title">Sécurisez votre compte</div>
+            <div class="role-badge" [class]="'role-badge ' + roleBadgeClass">{{ roleBadgeLabel }}</div>
+
+            <div class="fg">
+                <label>Mot de passe <span class="req">*</span></label>
+                <div class="inp-wrap">
+                    <span class="inp-ico"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <rect x="3" y="11" width="18" height="11" rx="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg></span>
+                    <input class="f-input" [type]="showPassword ? 'text' : 'password'" name="password"
+                        placeholder="••••••••" [(ngModel)]="formData.password" required minlength="8"
+                        (input)="onPasswordInput()" #password="ngModel"
+                        [class.valid]="password.valid && password.touched"
+                        [class.invalid]="password.invalid && password.touched">
+                    <button type="button" class="pw-toggle" (click)="togglePassword()">
+                        <svg *ngIf="!showPassword" width="16" height="16" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        <svg *ngIf="showPassword" width="16" height="16" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path
+                                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="pw-strength">
+                    <div class="pw-s-hd">Force :
+                        <span [style.color]="pwStrengthColor" style="font-weight:800">{{ passwordStrengthText }}</span>
+                    </div>
+                    <div class="pw-track">
+                        <div class="pw-fill" [class.w]="passwordStrength===1"
+                            [class.m]="passwordStrength>1 && passwordStrength<=3" [class.s]="passwordStrength===4"
+                            [style.width.%]="passwordStrength * 25"></div>
+                    </div>
+                </div>
+                <div class="err-msg" [class.show]="password.invalid && password.touched">Au moins 8 caractères requis
+                </div>
+            </div>
+
+            <div class="fg">
+                <label>Confirmer le mot de passe <span class="req">*</span></label>
+                <div class="inp-wrap">
+                    <span class="inp-ico"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <rect x="3" y="11" width="18" height="11" rx="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg></span>
+                    <input class="f-input" [type]="showConfirmPassword ? 'text' : 'password'" name="confirmPassword"
+                        placeholder="••••••••" [(ngModel)]="formData.confirmPassword" required
+                        #confirmPassword="ngModel"
+                        [class.invalid]="formData.password !== formData.confirmPassword && confirmPassword.touched"
+                        [class.valid]="formData.password === formData.confirmPassword && confirmPassword.touched && formData.confirmPassword">
+                    <button type="button" class="pw-toggle" (click)="toggleConfirmPassword()">
+                        <svg *ngIf="!showConfirmPassword" width="16" height="16" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        <svg *ngIf="showConfirmPassword" width="16" height="16" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="err-msg"
+                    [class.show]="formData.password !== formData.confirmPassword && confirmPassword.touched">
+                    Les mots de passe ne correspondent pas
+                </div>
+            </div>
+
+            <div class="chk-row">
+                <input type="checkbox" id="chkTerms" name="terms" [(ngModel)]="formData.termsAccepted">
+                <label for="chkTerms">J'accepte les <a href="#">Conditions d'utilisation</a> et la <a href="#">Politique
+                        de confidentialité</a> de MediConnect</label>
+            </div>
+            <div class="chk-row">
+                <input type="checkbox" id="chkNews" name="newsletter" [(ngModel)]="formData.newsletter">
+                <label for="chkNews">Je souhaite recevoir les actualités et offres de MediConnect par email</label>
+            </div>
+        </div>
+
+        <!-- ─── STEP 4 : Récapitulatif ─── -->
+        <div class="f-step" [class.active]="currentStep===4" *ngIf="currentStep===4">
+            <div class="step-title">Vérifiez vos informations</div>
+            <div class="summary-card">
+                <div class="summary-hdr">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="M9 12l2 2 4-4" />
+                        <path d="M20 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z" />
+                    </svg>
+                    Récapitulatif de l'inscription
+                </div>
+                <div class="sum-row"><span class="sum-lbl">Type de compte</span><span class="sum-val">{{ roleBadgeLabel
+                        }}</span></div>
+                <div class="sum-row"><span class="sum-lbl">Nom d'utilisateur</span><span class="sum-val">{{
+                        formData.username }}</span></div>
+                <div class="sum-row"><span class="sum-lbl">Nom complet</span><span class="sum-val">{{ formData.firstName
+                        }} {{ formData.lastName }}</span></div>
+                <div class="sum-row"><span class="sum-lbl">Sexe</span><span class="sum-val">{{ sexeLabel }}</span></div>
+                <div class="sum-row"><span class="sum-lbl">Âge</span><span class="sum-val">{{ formData.age }} ans</span>
+                </div>
+                <div class="sum-row"><span class="sum-lbl">Email</span><span class="sum-val">{{ formData.email }}</span>
+                </div>
+                <div class="sum-row"><span class="sum-lbl">Téléphone</span><span class="sum-val">{{ formData.phone
+                        }}</span></div>
+                <div class="sum-row" *ngIf="accountType==='professional' && formData.specialtyId">
+                    <span class="sum-lbl">Spécialité</span><span class="sum-val">{{ getSelectedSpecialtyName() }}</span>
+                </div>
+                <div class="sum-row" *ngIf="accountType==='professional' && formData.address">
+                    <span class="sum-lbl">Localisation cabinet</span><span class="sum-val">{{ formData.address }}</span>
+                </div>
+                <div class="sum-row" *ngIf="accountType==='secretary' && selectedDoctor">
+                    <span class="sum-lbl">Médecin associé</span>
+                    <span class="sum-val">Dr. {{ selectedDoctor.firstName }} {{ selectedDoctor.lastName }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── STEP 5 : Succès ─── -->
+        <div class="f-step" [class.active]="currentStep===5" *ngIf="currentStep===5">
+            <div class="success-panel">
+                <div class="suc-circle" [class.ok]="accountType==='patient'" [class.pend]="accountType!=='patient'">
+                    <svg *ngIf="accountType==='patient'" width="40" height="40" fill="none" stroke="white"
+                        stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <svg *ngIf="accountType!=='patient'" width="36" height="36" fill="none" stroke="white"
+                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                </div>
+                <div class="suc-badge" [class.ok]="accountType==='patient'" [class.pend]="accountType!=='patient'">
+                    {{ accountType==='patient' ? 'Inscription réussie' : 'En attente de validation' }}
+                </div>
+                <h2 class="suc-title">
+                    {{ accountType==='patient' ? 'Bienvenue, ' + formData.firstName + ' !' : 'Demande envoyée !' }}
+                </h2>
+                <p class="suc-text">
+                    <ng-container *ngIf="accountType==='patient'">
+                        Votre compte <strong>Patient</strong> a été créé.<br>
+                        Un email de confirmation a été envoyé à <strong>{{ formData.email }}</strong>.
+                    </ng-container>
+                    <ng-container *ngIf="accountType==='professional'">
+                        Merci <strong>{{ formData.firstName }}</strong> ! Votre compte <strong>Professionnel</strong>
+                        est en cours de vérification par l'administrateur.<br>
+                        Vous recevrez un email dès que votre compte sera activé.
+                    </ng-container>
+                    <ng-container *ngIf="accountType==='secretary'">
+                        Merci <strong>{{ formData.firstName }}</strong> ! Votre demande de compte <strong>Secrétaire
+                            médicale</strong> est en révision.<br>
+                        L'administrateur vous contactera sous 24h.
+                    </ng-container>
+                </p>
+                <div class="suc-actions">
+                    <button class="btn-suc btn-suc-main" (click)="goToLogin()">→ Se connecter</button>
+                    <button class="btn-suc btn-suc-alt" (click)="goToHome()">Accueil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="form-actions" *ngIf="currentStep < 5">
+            <button class="btn-prev" *ngIf="currentStep > 1" (click)="previousStep()">← Précédent</button>
+            <button class="btn-next" [class.confirm]="currentStep===4" [class.loading]="isLoading" (click)="nextStep()">
+                <span class="btn-text">{{ currentStep === 4 ? 'Créer mon compte' : 'Suivant →' }}</span>
+            </button>
+        </div>
+
+    </div>
+
+    <div class="sg-footer">
+        Vous avez déjà un compte ? <a routerLink="/login">Connectez-vous</a>
+    </div>
+</div>

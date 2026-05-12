@@ -1,0 +1,244 @@
+<div class="location-page">
+
+    <!-- Stats -->
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-icon blue">🌍</div>
+            <div class="stat-info">
+                <h4>{{ stats.countries }}</h4>
+                <p>Pays</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon teal">🏛️</div>
+            <div class="stat-info">
+                <h4>{{ stats.governorates }}</h4>
+                <p>Gouvernorats</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon amber">🏙️</div>
+            <div class="stat-info">
+                <h4>{{ stats.cities }}</h4>
+                <p>Villes / Délégations</p>
+            </div>
+        </div>
+        <button class="main-add-btn" (click)="openModal('add', 'COUNTRY')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Nouveau Lieu</span>
+        </button>
+    </div>
+
+    <!-- Grid of location cards -->
+    <div class="locations-layout">
+        <div class="location-card" *ngFor="let pays of locations">
+            <div class="card-header">
+                <div class="header-left">
+                    <div class="header-icon">🌍</div>
+                    <div class="header-title">
+                        <h3>{{ pays.name }}</h3>
+                        <span>{{ pays.arabicName }}</span>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.8rem">
+                    <span class="level-badge">{{ pays.children?.length || 0 }} Gouvernorats</span>
+                    <button class="action-btn delete" (click)="openModal('delete', 'COUNTRY', pays)" title="Supprimer"
+                        style="background: rgba(255,255,255,0.2); color:white; box-shadow:none;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <ul class="children-list">
+                    <li *ngFor="let g of pays.children" style="list-style:none; margin-bottom:1rem">
+                        <div class="location-card"
+                            style="margin:0; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,.06)">
+                            <div class="card-header"
+                                style="background:linear-gradient(135deg,#0F766E,#14B8A6); border-radius:12px 12px 0 0; padding:1rem 1.2rem">
+                                <div class="header-left">
+                                    <div class="header-icon" style="width:36px; height:36px; font-size:1.1rem">🏛️</div>
+                                    <div class="header-title">
+                                        <h3 style="font-size:1rem">{{ g.name }}</h3>
+                                        <span>{{ g.arabicName }}</span>
+                                    </div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:.6rem">
+                                    <span class="level-badge">{{ g.children?.length || 0 }} villes</span>
+                                    <label class="toggle">
+                                        <input type="checkbox" [checked]="g.active" (change)="toggleActive(g)">
+                                        <span class="toggle-track"></span>
+                                    </label>
+                                    <button class="action-btn edit" (click)="openModal('edit', 'GOVERNORATE', g, pays)"
+                                        title="Modifier">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                        </svg>
+                                    </button>
+                                    <button class="action-btn delete"
+                                        (click)="openModal('delete', 'GOVERNORATE', g, pays)" title="Supprimer">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path
+                                                d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                                            </path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <ul class="children-list">
+                                    <li *ngFor="let v of g.children" class="child-item">
+                                        <div class="child-left">
+                                            <span class="drag-dots">⋮⋮</span>
+                                            <div class="child-name">
+                                                <h4>{{ v.name }}</h4>
+                                                <p>{{ v.arabicName }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="child-right">
+                                            <label class="toggle">
+                                                <input type="checkbox" [checked]="v.active" (change)="toggleActive(v)">
+                                                <span class="toggle-track"></span>
+                                            </label>
+                                            <button class="action-btn edit" (click)="openModal('edit', 'CITY', v, g)"
+                                                title="Modifier">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                    stroke-linejoin="round">
+                                                    <path
+                                                        d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7">
+                                                    </path>
+                                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z">
+                                                    </path>
+                                                </svg>
+                                            </button>
+                                            <button class="action-btn delete"
+                                                (click)="openModal('delete', 'CITY', v, g)" title="Supprimer">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                    stroke-linejoin="round">
+                                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                                    <path
+                                                        d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                                                    </path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </li>
+                                </ul>
+                                <button class="add-child-btn" (click)="openModal('add', 'CITY', undefined, g)">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5">
+                                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    </svg>
+                                    Ajouter une Ville / Délégation
+                                </button>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+                <button class="add-child-btn" (click)="openModal('add', 'GOVERNORATE', undefined, pays)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Ajouter un Gouvernorat
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal -->
+<div class="overlay" [class.active]="showModal" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+            <h2>{{ modalMode === 'edit' ? 'Modifier' : (modalMode === 'delete' ? 'Supprimer' : 'Nouveau') }} {{
+                getLocationLabel(modalLevel) }}</h2>
+            <button class="modal-close" (click)="closeModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <ng-container *ngIf="modalMode !== 'delete'; else deleteConfirm">
+                <div class="form-group">
+                    <label>Nom (Français) *</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">🏷️</span>
+                        <input class="form-control" [(ngModel)]="currentItem.name" type="text" placeholder="Ex: Tunis"
+                            required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>الاسم (بالعربية) *</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">📝</span>
+                        <input class="form-control rtl" [(ngModel)]="currentItem.arabicName" type="text"
+                            placeholder="تونس">
+                    </div>
+                </div>
+                <div class="form-group" style="display:flex; align-items:center; gap:1rem">
+                    <label style="margin:0">Actif</label>
+                    <label class="toggle">
+                        <input type="checkbox" [(ngModel)]="currentItem.active">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+            </ng-container>
+
+            <ng-template #deleteConfirm>
+                <div class="confirm-banner">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <p>Êtes-vous sûr de vouloir supprimer <strong>{{ currentItem.name }}</strong> ?
+                        {{ modalLevel === 'GOVERNORATE' ? 'Toutes les villes associées seront également supprimées.' :
+                        '' }}
+                        Cette action est irréversible.</p>
+                </div>
+            </ng-template>
+
+            <div class="modal-footer">
+                <button class="btn-cancel" (click)="closeModal()">Annuler</button>
+                <button *ngIf="modalMode !== 'delete'" class="btn-save" (click)="saveLocation()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Enregistrer
+                </button>
+                <button *ngIf="modalMode === 'delete'" class="btn-delete-confirm" (click)="confirmDelete()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    Supprimer définitivement
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>

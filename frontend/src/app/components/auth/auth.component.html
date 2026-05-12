@@ -1,0 +1,9 @@
+<div class="auth-container">
+    <div *ngIf="loggedIn; else loginTemplate" class="user-info">
+        <p>Logged in as: <strong>{{ userProfile?.username }}</strong></p>
+        <button (click)="logout()" class="btn-logout">Logout</button>
+    </div>
+    <ng-template #loginTemplate>
+        <button (click)="login()" class="btn-login">Login with Keycloak</button>
+    </ng-template>
+</div>

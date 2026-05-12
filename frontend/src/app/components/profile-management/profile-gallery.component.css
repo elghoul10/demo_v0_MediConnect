@@ -1,0 +1,69 @@
+/* Dedicated Gallery Styles */
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+}
+
+.gallery-item {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    background: #f8fafc;
+}
+
+.gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.btn-delete-img {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.2s;
+    backdrop-filter: blur(4px);
+}
+
+.gallery-item:hover .btn-delete-img {
+    opacity: 1;
+}
+
+.btn-delete-img:hover {
+    background: #dc2626;
+    transform: scale(1.1);
+}
+
+.empty-gallery {
+    border: 2px dashed #e2e8f0;
+    border-radius: 20px;
+    margin-top: 1rem;
+    padding: 2rem;
+}
+
+.btn-outline-primary {
+    background: transparent !important;
+    border: 2px solid #6b7fff !important;
+    color: #6b7fff !important;
+}
+
+.btn-outline-primary:hover {
+    background: #6b7fff !important;
+    color: white !important;
+}

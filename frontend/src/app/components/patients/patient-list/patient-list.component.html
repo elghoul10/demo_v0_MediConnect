@@ -1,0 +1,710 @@
+<!-- ══ TOAST ══ -->
+<div class="toast" [ngClass]="toastType" [class.show]="toastVisible">
+    {{ toastMsg }}
+</div>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-bd" [class.open]="isModalOpen" (click)="$event.target === $event.currentTarget && closeModal()">
+    <div class="modal-box">
+        <div class="m-hd">
+            <div class="m-hd-left">
+                <div class="m-hd-ico">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="8.5" cy="7" r="4" />
+                        <line x1="20" y1="8" x2="20" y2="14" />
+                        <line x1="23" y1="11" x2="17" y2="11" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="m-title">{{ isEditing ? 'Modifier le patient' : 'Ajouter un patient' }}</div>
+                    <div class="m-sub">{{ isEditing ? 'Mettre à jour les informations' : "Saisie manuelle ou liaison
+                        d'un compte existant" }}</div>
+                </div>
+            </div>
+            <button class="m-close" (click)="closeModal()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="m-tabs" *ngIf="!isEditing">
+            <button class="mtab" [class.active]="modalTab === 'manual'" (click)="setModalTab('manual')">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z" />
+                </svg>
+                Saisie manuelle
+            </button>
+            <button class="mtab" [class.active]="modalTab === 'search'" (click)="setModalTab('search')">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                Recherche par compte
+            </button>
+        </div>
+
+        <div class="m-body">
+
+            <!-- Manual Tab -->
+            <div class="tpanel" [class.active]="modalTab === 'manual'">
+                <div class="mform">
+                    <div class="mf">
+                        <label>Prénom <span class="req">*</span></label>
+                        <input type="text" [(ngModel)]="newPatient.firstName" placeholder="ex : Karim">
+                    </div>
+                    <div class="mf">
+                        <label>Nom <span class="req">*</span></label>
+                        <input type="text" [(ngModel)]="newPatient.lastName" placeholder="ex : Ben Salah">
+                    </div>
+                    <div class="mf">
+                        <label>Email</label>
+                        <div class="inp-ico">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                                <polyline points="22,6 12,13 2,6" />
+                            </svg>
+                            <input type="email" [(ngModel)]="newPatient.email" placeholder="email@exemple.com">
+                        </div>
+                    </div>
+                    <div class="mf">
+                        <label>Téléphone</label>
+                        <div class="inp-ico">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.61 12.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.72a16 16 0 0 0 5.61 5.61l.46-.46a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 20.9 16.92z" />
+                            </svg>
+                            <input type="tel" [(ngModel)]="newPatient.phone" placeholder="ex : 55 123 456">
+                        </div>
+                    </div>
+                    <div class="mf">
+                        <label>Genre</label>
+                        <select [(ngModel)]="newPatient.gender">
+                            <option value="Homme">Homme</option>
+                            <option value="Femme">Femme</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+                    <div class="mf">
+                        <label>Statut</label>
+                        <select [(ngModel)]="newPatient.status">
+                            <option *ngFor="let s of statuses" [value]="s">{{s}}</option>
+                        </select>
+                    </div>
+                    <div class="mf mf-full">
+                        <label>Risques / Pathologies</label>
+                        <div class="badge-input-row">
+                            <input type="text" [(ngModel)]="riskBadgeInput" placeholder="ex : Diabète, HTA…"
+                                (keyup.enter)="addRiskBadge()">
+                            <button class="badge-add" type="button" (click)="addRiskBadge()">+ Ajouter</button>
+                        </div>
+                        <div class="badge-pills">
+                            <span class="bpill" *ngFor="let b of newPatient.riskBadges; let i = index">
+                                {{b}}
+                                <button class="bpill-rm" type="button" (click)="removeRiskBadge(i)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                    </svg>
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="m-ft">
+                    <button class="mbtn mbtn-ghost" (click)="closeModal()">Annuler</button>
+                    <button class="mbtn mbtn-primary" [disabled]="!newPatient.firstName || !newPatient.lastName"
+                        (click)="savePatient()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        {{ isEditing ? 'Mettre à jour' : 'Créer le patient' }}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Tab -->
+            <div class="tpanel" [class.active]="modalTab === 'search'">
+                <div class="search-hero">
+                    <div class="sh-ico">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                    </div>
+                    <h3>Lier un compte patient existant</h3>
+                    <p>Entrez le nom d'utilisateur du patient pour retrouver son compte et l'ajouter directement.</p>
+                </div>
+                <div class="s-bar">
+                    <div class="s-bar-inp">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        <input type="text" [(ngModel)]="searchUsername" placeholder="Nom d'utilisateur…"
+                            (keyup.enter)="searchUser()">
+                    </div>
+                    <button class="mbtn mbtn-primary" [disabled]="isSearching" (click)="searchUser()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        {{ isSearching ? '…' : 'Rechercher' }}
+                    </button>
+                </div>
+
+                <div class="s-placeholder" *ngIf="!foundUser && !isSearching">
+                    <svg width="56" height="56" fill="none" stroke="currentColor" viewBox="0 0 24 24" opacity=".2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span>Les résultats apparaîtront ici.</span>
+                </div>
+
+                <div class="found-card" *ngIf="foundUser">
+                    <div class="found-av">{{ foundUser.firstName[0] }}{{ foundUser.lastName[0] }}</div>
+                    <div style="flex:1;min-width:0">
+                        <div class="found-name">{{ foundUser.firstName }} {{ foundUser.lastName }}</div>
+                        <div class="found-meta">✉️ {{ foundUser.email }}</div>
+                        <span class="found-verified">✓ Compte vérifié</span>
+                    </div>
+                    <button class="mbtn mbtn-emerald" (click)="addFoundUser()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        Ajouter
+                    </button>
+                </div>
+
+                <div class="m-ft m-ft-spread">
+                    <button class="mbtn mbtn-ghost" (click)="closeModal()">Fermer</button>
+                    <button class="mbtn mbtn-ghost" (click)="setModalTab('manual')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z" />
+                        </svg>
+                        Saisir manuellement
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ══ PAGE ══ -->
+<div class="plc">
+
+    <!-- Header -->
+    <header class="plc-header">
+        <div>
+            <div class="plc-eyebrow"><span class="eyebrow-dot"></span> Tableau de bord médical</div>
+            <h1 class="plc-title">Mes Patients</h1>
+            <p class="plc-sub">Gérez vos dossiers et suivez l'évolution de chaque patient.</p>
+        </div>
+        <button class="add-btn" (click)="openModal()">
+            <span class="add-icon">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+            </span>
+            Nouveau Patient
+        </button>
+    </header>
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+        <div class="kpi" style="--kd:.06s" (click)="setChipStatus('ALERT')">
+            <div class="kpi-icon ki-alert">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path
+                        d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+            </div>
+            <div>
+                <span class="kpi-num">{{alerts.length}}</span>
+                <span class="kpi-lbl">Alertes suivi</span>
+                <span class="kpi-trend">↑ Nécessite attention</span>
+            </div>
+        </div>
+        <div class="kpi" style="--kd:.12s" (click)="setChipStatus('all')">
+            <div class="kpi-icon ki-total">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M17 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M9 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+            </div>
+            <div>
+                <span class="kpi-num">{{patients.length}}</span>
+                <span class="kpi-lbl">Total patients</span>
+                <span class="kpi-trend">↑ +5 ce mois</span>
+            </div>
+        </div>
+        <div class="kpi" style="--kd:.18s" (click)="setChipStatus('NOUVEAU')">
+            <div class="kpi-icon ki-new">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="8.5" cy="7" r="4" />
+                    <line x1="20" y1="8" x2="20" y2="14" />
+                    <line x1="23" y1="11" x2="17" y2="11" />
+                </svg>
+            </div>
+            <div>
+                <span class="kpi-num">{{newCount}}</span>
+                <span class="kpi-lbl">Nouveaux patients</span>
+                <span class="kpi-trend">↑ +2 cette semaine</span>
+            </div>
+        </div>
+        <div class="kpi" style="--kd:.24s" (click)="setChipStatus('ARCHIVE')">
+            <div class="kpi-icon ki-arch">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polyline points="21 8 21 21 3 21 3 8" />
+                    <rect x="1" y="3" width="22" height="5" />
+                    <line x1="10" y1="12" x2="14" y2="12" />
+                </svg>
+            </div>
+            <div>
+                <span class="kpi-num">{{archivedCount}}</span>
+                <span class="kpi-lbl">Archivés</span>
+                <span class="kpi-trend">→ Stable</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters box -->
+    <div class="filters-box">
+
+        <!-- Row 1: search + expand -->
+        <div class="frow-1">
+            <div class="fsearch">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" [(ngModel)]="searchTerm" (input)="applyFilters()"
+                    placeholder="Rechercher par nom, téléphone, email…">
+            </div>
+            <button class="fexpand-btn" [class.open]="advOpen" [class.has-filters]="activeFilterCount > 0"
+                (click)="advOpen = !advOpen">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <line x1="4" y1="6" x2="20" y2="6" />
+                    <line x1="8" y1="12" x2="16" y2="12" />
+                    <line x1="11" y1="18" x2="13" y2="18" />
+                </svg>
+                Filtres avancés
+                <span class="fexp-badge" [class.show]="activeFilterCount > 0">{{activeFilterCount}}</span>
+            </button>
+        </div>
+
+        <!-- Row 2: status chips -->
+        <div class="frow-2">
+            <span class="chips-lbl">Statut</span>
+            <button class="chip" [class.active]="statusFilter === 'all'" data-s="all"
+                (click)="setChipStatus('all')">Tous</button>
+            <button class="chip chip-alert" [class.active]="statusFilter === 'ALERT'" data-s="ALERT"
+                (click)="setChipStatus('ALERT')">
+                <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path
+                        d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                </svg>
+                Alertes
+            </button>
+            <button class="chip chip-new" [class.active]="statusFilter === 'NOUVEAU'"
+                (click)="setChipStatus('NOUVEAU')">Nouveaux</button>
+            <button class="chip chip-suivi" [class.active]="statusFilter === 'SUIVI'"
+                (click)="setChipStatus('SUIVI')">Suivi actif</button>
+            <button class="chip chip-chrn" [class.active]="statusFilter === 'CHRONIQUE'"
+                (click)="setChipStatus('CHRONIQUE')">Chroniques</button>
+            <button class="chip chip-arch" [class.active]="statusFilter === 'ARCHIVE'"
+                (click)="setChipStatus('ARCHIVE')">Archivés</button>
+        </div>
+
+        <!-- Row 3: Advanced panel -->
+        <div class="fadv" [class.open]="advOpen">
+            <div class="fadv-title">Filtres avancés</div>
+            <div class="fadv-grid">
+
+                <!-- Gender -->
+                <div class="fadv-group">
+                    <label>Sexe</label>
+                    <div class="gender-row">
+                        <button class="gtog ga" [class.sel]="genderFilter === 'all'" (click)="setGender('all')">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M17 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M9 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                            Tous
+                        </button>
+                        <button class="gtog gm" [class.sel]="genderFilter === 'Homme'" (click)="setGender('Homme')">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="8" r="4" />
+                                <path d="M20 21a8 8 0 1 0-16 0" />
+                            </svg>
+                            Homme
+                        </button>
+                        <button class="gtog gf" [class.sel]="genderFilter === 'Femme'" (click)="setGender('Femme')">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="8" r="4" />
+                                <path d="M20 21a8 8 0 1 0-16 0" />
+                            </svg>
+                            Femme
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Age -->
+                <div class="fadv-group">
+                    <label>Tranche d'âge</label>
+                    <div class="age-row">
+                        <input class="age-inp" type="number" [(ngModel)]="ageMin" min="0" max="120"
+                            (input)="applyFilters()">
+                        <span class="age-sep">–</span>
+                        <input class="age-inp" type="number" [(ngModel)]="ageMax" min="0" max="120"
+                            (input)="applyFilters()">
+                        <span class="age-sep" style="font-size:.72rem;color:var(--muted)">ans</span>
+                    </div>
+                    <div class="range-bar">
+                        <div class="range-fill" [style.left.%]="(ageMin/120)*100"
+                            [style.width.%]="((ageMax-ageMin)/120)*100"></div>
+                    </div>
+                    <div class="age-lbl-row"><span>{{ageMin}} ans</span><span>{{ageMax}} ans</span></div>
+                </div>
+
+                <!-- Risks -->
+                <div class="fadv-group" style="grid-column:1/-1">
+                    <label>Pathologies / Risques</label>
+                    <div class="risk-row">
+                        <button *ngFor="let r of availableRisks" class="rchip" [class.sel]="selectedRisks.includes(r)"
+                            (click)="toggleRisk(r)">{{r}}</button>
+                    </div>
+                </div>
+
+            </div>
+            <div class="fadv-actions">
+                <button class="btn-reset" (click)="resetAdv()">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <polyline points="1 4 1 10 7 10" />
+                        <path d="M3.51 15a9 9 0 1 0 .49-4.97" />
+                    </svg>
+                    Réinitialiser
+                </button>
+                <button class="btn-apply"
+                    (click)="applyFilters(); showToast('Filtres appliqués', 'success')">Appliquer</button>
+            </div>
+        </div>
+
+        <!-- Row 4: count + sort + view -->
+        <div class="frow-4">
+            <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
+                <div class="results-count"><span>{{filteredPatients.length}}</span> patient{{ filteredPatients.length >
+                    1 ? 's' : '' }} trouvé{{ filteredPatients.length > 1 ? 's' : '' }}</div>
+                <div class="active-pills">
+                    <span class="apill" *ngIf="genderFilter !== 'all'">
+                        {{ genderFilter === 'Homme' ? '♂ Hommes' : '♀ Femmes' }}
+                        <button class="apill-rm" (click)="setGender('all')"><svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.5">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg></button>
+                    </span>
+                    <span class="apill" *ngIf="ageMin > 0 || ageMax < 120">
+                        {{ageMin}}–{{ageMax}} ans
+                        <button class="apill-rm" (click)="ageMin=0;ageMax=120;applyFilters()"><svg viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg></button>
+                    </span>
+                    <span class="apill" *ngFor="let r of selectedRisks">
+                        {{r}}
+                        <button class="apill-rm" (click)="toggleRisk(r)"><svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.5">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg></button>
+                    </span>
+                </div>
+            </div>
+            <div class="frow-4-right">
+                <div class="fsort">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <line x1="8" y1="6" x2="21" y2="6" />
+                        <line x1="8" y1="12" x2="21" y2="12" />
+                        <line x1="8" y1="18" x2="21" y2="18" />
+                        <line x1="3" y1="6" x2="3.01" y2="6" />
+                        <line x1="3" y1="12" x2="3.01" y2="12" />
+                        <line x1="3" y1="18" x2="3.01" y2="18" />
+                    </svg>
+                    <select [(ngModel)]="sortOption" (change)="applyFilters()">
+                        <option value="name">Nom A–Z</option>
+                        <option value="name_d">Nom Z–A</option>
+                        <option value="status">Statut</option>
+                        <option value="age_a">Âge ↑</option>
+                        <option value="age_d">Âge ↓</option>
+                    </select>
+                </div>
+                <div class="view-btns">
+                    <button class="vbtn" [class.active]="viewMode === 'grid'" title="Grille" (click)="setView('grid')">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                        </svg>
+                    </button>
+                    <button class="vbtn" [class.active]="viewMode === 'list'" title="Liste" (click)="setView('list')">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <line x1="8" y1="6" x2="21" y2="6" />
+                            <line x1="8" y1="12" x2="21" y2="12" />
+                            <line x1="8" y1="18" x2="21" y2="18" />
+                            <line x1="3" y1="6" x2="3.01" y2="6" />
+                            <line x1="3" y1="12" x2="3.01" y2="12" />
+                            <line x1="3" y1="18" x2="3.01" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── GRID VIEW ── -->
+    <div class="pat-grid" [class.hidden]="viewMode !== 'grid'">
+        <div class="pat-card" *ngFor="let p of filteredPatients; let i = index" [class.at-risk]="isAtRisk(p)"
+            [class.archived]="p.status === 'ARCHIVE'" [style]="'--cd:' + (i * 0.05) + 's'"
+            [routerLink]="['/dashboard/mes-patients', p.id]" style="cursor:pointer">
+
+            <div class="c-top">
+                <div class="c-av-wrap">
+                    <div class="c-av">
+                        <img [src]="p.photoUrl || 'assets/default-avatar.png'" [alt]="p.firstName"
+                            (error)="$any($event.target).style.display='none'; $any($event.target).nextElementSibling.style.display='flex'">
+                        <div class="c-av-init" [style.background]="getGradient(p)" style="display:none">
+                            {{p.firstName[0]}}{{p.lastName[0]}}
+                        </div>
+                    </div>
+                    <span class="c-risk" *ngIf="isAtRisk(p)"></span>
+                    <span class="c-urg u-imm" *ngIf="getAppointmentUrgency(p) === 'immediate'" title="Urgent &lt;2h">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10" />
+                        </svg>
+                    </span>
+                    <span class="c-urg u-soon" *ngIf="getAppointmentUrgency(p) === 'soon'" title="RDV demain">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                        </svg>
+                    </span>
+                </div>
+                <div class="c-info">
+                    <div class="c-name">{{p.firstName}} {{p.lastName}}</div>
+                    <div class="c-badges-row">
+                        <span class="c-gbadge" [ngClass]="p.gender === 'Homme' ? 'gbm' : 'gbf'">
+                            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"
+                                viewBox="0 0 24 24">
+                                <circle cx="12" cy="8" r="4" />
+                                <path d="M20 21a8 8 0 1 0-16 0" />
+                            </svg>
+                            {{p.gender}}
+                        </span>
+                        <span class="c-age" *ngIf="p.age">{{p.age}} ans</span>
+                    </div>
+                </div>
+                <span class="c-status-badge" [ngClass]="getStatusClass(p.status)">{{ getStatusLabel(p.status) }}</span>
+            </div>
+
+            <div class="c-contact">
+                <div class="c-crow">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.61 12.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.72a16 16 0 0 0 5.61 5.61l.46-.46a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 20.9 16.92z" />
+                    </svg>
+                    <span>{{p.phone || '—'}}</span>
+                </div>
+                <div class="c-crow">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                        <polyline points="22,6 12,13 2,6" />
+                    </svg>
+                    <span>{{p.email || '—'}}</span>
+                </div>
+            </div>
+
+            <div class="c-rbadges" *ngIf="p.riskBadges && p.riskBadges.length">
+                <span class="c-rb" *ngFor="let b of p.riskBadges">{{b}}</span>
+            </div>
+
+            <div class="c-div"></div>
+
+            <div class="c-bottom">
+                <span class="c-waitpos" *ngIf="p.status === 'NOUVEAU'">#{{ getWaitlistPosition(p.id!) }} liste</span>
+                <span class="c-date" *ngIf="p.status !== 'NOUVEAU'">{{p.createdAt | date:'dd/MM/yyyy'}}</span>
+                <div class="c-actions" (click)="$event.stopPropagation()">
+                    <a class="act act-view" [routerLink]="['/dashboard/mes-patients', p.id]" title="Voir">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </a>
+                    <button class="act act-edit" (click)="editPatient(p)" title="Modifier">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z" />
+                        </svg>
+                    </button>
+                    <button class="act act-arch" *ngIf="p.status !== 'ARCHIVE'" (click)="archivePatient(p)"
+                        title="Archiver">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="21 8 21 21 3 21 3 8" />
+                            <rect x="1" y="3" width="22" height="5" />
+                            <line x1="10" y1="12" x2="14" y2="12" />
+                        </svg>
+                    </button>
+                    <button class="act act-rest" *ngIf="p.status === 'ARCHIVE'" (click)="unarchivePatient(p)"
+                        title="Désarchiver">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="1 4 1 10 7 10" />
+                            <polyline points="23 20 23 14 17 14" />
+                            <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty grid state -->
+        <div class="empty-state" *ngIf="filteredPatients.length === 0" style="grid-column:1/-1">
+            <div class="empty-icon">
+                <svg width="56" height="56" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"
+                    opacity=".25">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+            </div>
+            <div class="empty-title">Aucun résultat</div>
+            <div class="empty-sub">Modifiez les filtres ou ajoutez un nouveau patient.</div>
+        </div>
+    </div>
+
+    <!-- ── LIST VIEW ── -->
+    <div class="pat-list-wrap" [class.hidden]="viewMode !== 'list'">
+        <div class="plt-scroll">
+            <table class="plt-table">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Coordonnées</th>
+                        <th>Statut &amp; Risques</th>
+                        <th>Priorité</th>
+                        <th class="tc">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="plt-row" *ngFor="let p of filteredPatients; let i = index"
+                        [class.archived]="p.status === 'ARCHIVE'" [style]="'--cd:' + (i * 0.04) + 's'">
+                        <td>
+                            <div class="lt-av-wrap">
+                                <div class="lt-av">
+                                    <img [src]="p.photoUrl || 'assets/default-avatar.png'" [alt]="p.firstName"
+                                        (error)="$any($event.target).style.display='none'; $any($event.target).nextElementSibling.style.display='flex'">
+                                    <div class="lt-av-init" [style.background]="getGradient(p)" style="display:none">
+                                        {{p.firstName[0]}}{{p.lastName[0]}}</div>
+                                    <span class="lt-risk" *ngIf="isAtRisk(p)"></span>
+                                </div>
+                                <div>
+                                    <div class="lt-name">{{p.firstName}} {{p.lastName}}</div>
+                                    <div class="lt-sub">
+                                        <span class="c-gbadge" [ngClass]="p.gender === 'Homme' ? 'gbm' : 'gbf'"
+                                            style="font-size:.65rem">{{p.gender}}</span>
+                                        <span style="font-size:.7rem;color:var(--muted)" *ngIf="p.age">{{p.age}}
+                                            ans</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-size:.84rem;font-weight:600;color:var(--ink-2)">📞 {{p.phone || '—'}}</div>
+                            <div style="font-size:.74rem;color:var(--muted)">{{p.email || '—'}}</div>
+                        </td>
+                        <td>
+                            <span class="c-status-badge" [ngClass]="getStatusClass(p.status)">{{
+                                getStatusLabel(p.status) }}</span>
+                            <div style="display:flex;flex-wrap:wrap;gap:.2rem;margin-top:.35rem"
+                                *ngIf="p.riskBadges && p.riskBadges.length">
+                                <span
+                                    style="background:var(--rose-s);color:var(--rose);font-size:.6rem;font-weight:700;padding:.1rem .38rem;border-radius:5px"
+                                    *ngFor="let b of p.riskBadges">{{b}}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="c-waitpos" *ngIf="p.status === 'NOUVEAU'">#{{ getWaitlistPosition(p.id!)
+                                }}</span>
+                            <span style="font-size:.8rem;color:var(--muted)"
+                                *ngIf="p.status !== 'NOUVEAU'">{{p.createdAt | date:'dd/MM/yyyy'}}</span>
+                        </td>
+                        <td>
+                            <div class="lt-act-wrap">
+                                <a class="tact tact-view" [routerLink]="['/dashboard/mes-patients', p.id]" title="Voir">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </a>
+                                <button class="tact tact-edit" (click)="editPatient(p)" title="Modifier">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z" />
+                                    </svg>
+                                </button>
+                                <button class="tact tact-arch" *ngIf="p.status !== 'ARCHIVE'"
+                                    (click)="archivePatient(p)" title="Archiver">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="21 8 21 21 3 21 3 8" />
+                                        <rect x="1" y="3" width="22" height="5" />
+                                        <line x1="10" y1="12" x2="14" y2="12" />
+                                    </svg>
+                                </button>
+                                <button class="tact tact-rest" *ngIf="p.status === 'ARCHIVE'"
+                                    (click)="unarchivePatient(p)" title="Désarchiver">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="1 4 1 10 7 10" />
+                                        <polyline points="23 20 23 14 17 14" />
+                                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr *ngIf="filteredPatients.length === 0">
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <div class="empty-icon"><svg width="56" height="56" fill="none" stroke="currentColor"
+                                        stroke-width="1" viewBox="0 0 24 24" opacity=".25">
+                                        <circle cx="11" cy="11" r="8" />
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                    </svg></div>
+                                <div class="empty-title">Aucun résultat</div>
+                                <div class="empty-sub">Modifiez les filtres ou ajoutez un nouveau patient.</div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

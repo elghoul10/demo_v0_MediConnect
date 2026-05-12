@@ -1,0 +1,13 @@
+<app-navbar></app-navbar>
+
+<app-toast-container></app-toast-container>
+
+<main class="content">
+  <router-outlet></router-outlet>
+</main>
+
+<div class="scroll-top" (click)="scrollToTop()" [class.show]="showScrollTop">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <polyline points="18 15 12 9 6 15"></polyline>
+  </svg>
+</div>

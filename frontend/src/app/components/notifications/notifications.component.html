@@ -1,0 +1,213 @@
+<div class="notifications-content-wrapper">
+    <!-- Quick Stats -->
+    <div class="stats-quick">
+        <div class="stat-quick">
+            <div class="stat-quick-icon primary">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                </svg>
+            </div>
+            <div class="stat-quick-info">
+                <h4>{{ stats.total }}</h4>
+                <p>Total notifications</p>
+            </div>
+        </div>
+
+        <div class="stat-quick">
+            <div class="stat-quick-icon danger">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+            </div>
+            <div class="stat-quick-info">
+                <h4>{{ stats.unread }}</h4>
+                <p>Non lues</p>
+            </div>
+        </div>
+
+        <div class="stat-quick">
+            <div class="stat-quick-icon success">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <div class="stat-quick-info">
+                <h4>{{ stats.total - stats.unread }}</h4>
+                <p>Lues</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Control Bar -->
+    <div class="control-bar">
+        <div class="filter-tabs">
+            <button class="filter-tab" [class.active]="currentTab === 'ALL'" (click)="setTab('ALL')">
+                <span>Toutes</span>
+                <span class="badge">{{ stats.total }}</span>
+            </button>
+            <button class="filter-tab" [class.active]="currentTab === 'UNREAD'" (click)="setTab('UNREAD')">
+                <span>Non lues</span>
+                <span class="badge">{{ stats.unread }}</span>
+            </button>
+            <button class="filter-tab" [class.active]="currentTab === 'READ'" (click)="setTab('READ')">
+                <span>Lues</span>
+                <span class="badge">{{ stats.total - stats.unread }}</span>
+            </button>
+        </div>
+
+        <div class="control-actions">
+            <a href="javascript:void(0)" class="action-link" (click)="markAllAsRead()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Tout marquer comme lu
+            </a>
+            <a href="javascript:void(0)" class="action-link danger-link" (click)="deleteAll()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                Tout supprimer
+            </a>
+        </div>
+    </div>
+
+    <!-- Notifications Layout -->
+    <div class="notifications-layout">
+        <!-- Notifications List -->
+        <div class="notifications-section">
+            <div class="notifications-header">
+                <h2 class="notifications-title">Vos notifications</h2>
+                <span class="notifications-count">{{ filteredNotifications.length }} notifications</span>
+            </div>
+
+            <div class="notifications-list" *ngIf="filteredNotifications.length > 0; else noNotifs">
+                <div *ngFor="let note of filteredNotifications" class="notification-item" [class.unread]="!note.isRead">
+                    <div class="notification-icon" [ngClass]="getIconClass(note.priority)">
+                        <span class="type-emoji">{{ getTypeIcon(note.type) }}</span>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-header">
+                            <div>
+                                <h4 class="notification-title">{{ note.title }}</h4>
+                                <p class="notification-time">{{ getTimeAgo(note.createdAt) }}</p>
+                            </div>
+                        </div>
+                        <p class="notification-message">{{ note.message }}</p>
+                        <div class="notification-actions">
+                            <button class="notif-btn notif-btn-primary" (click)="handleAction(note)">Voir les
+                                détails</button>
+                            <button *ngIf="!note.isRead" class="notif-btn notif-btn-outline"
+                                (click)="markAsRead(note.id)">Marquer comme lu</button>
+                        </div>
+                    </div>
+                    <div class="notification-menu">
+                        <button class="menu-btn" (click)="deleteNotification(note.id)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <ng-template #noNotifs>
+                <div class="empty-state">
+                    <div class="empty-icon">🔔</div>
+                    <h3>Aucune notification</h3>
+                    <p>Vous êtes à jour ! De nouvelles notifications apparaîtront ici.</p>
+                </div>
+            </ng-template>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="sidebar-right">
+            <!-- Categories -->
+            <div class="sidebar-card">
+                <h3 class="sidebar-card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                    Catégories
+                </h3>
+
+                <ul class="category-list">
+                    <li class="category-item" [class.active]="currentCategory === 'ALL'" (click)="setCategory('ALL')">
+                        <div class="category-info">
+                            <div class="category-icon">🔔</div>
+                            <span class="category-name">Toutes</span>
+                        </div>
+                    </li>
+                    <li class="category-item" [class.active]="currentCategory === 'APPOINTMENT'"
+                        (click)="setCategory('APPOINTMENT')">
+                        <div class="category-info">
+                            <div class="category-icon">📅</div>
+                            <span class="category-name">Rendez-vous</span>
+                        </div>
+                    </li>
+                    <li class="category-item" [class.active]="currentCategory === 'MESSAGE'"
+                        (click)="setCategory('MESSAGE')">
+                        <div class="category-info">
+                            <div class="category-icon">💬</div>
+                            <span class="category-name">Messages</span>
+                        </div>
+                    </li>
+                    <li class="category-item" [class.active]="currentCategory === 'RESULT'"
+                        (click)="setCategory('RESULT')">
+                        <div class="category-info">
+                            <div class="category-icon">🧪</div>
+                            <span class="category-name">Résultats</span>
+                        </div>
+                    </li>
+                    <li class="category-item" [class.active]="currentCategory === 'PATIENT'"
+                        (click)="setCategory('PATIENT')">
+                        <div class="category-info">
+                            <div class="category-icon">👤</div>
+                            <span class="category-name">Patients</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Settings (Simplified for demo) -->
+            <div class="sidebar-card">
+                <h3 class="sidebar-card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M12 1v6m0 6v6m9-9h-6m-6 0H3"></path>
+                    </svg>
+                    Préférences
+                </h3>
+
+                <div class="settings-item">
+                    <div class="settings-info">
+                        <h5>Notifications Push</h5>
+                        <p>Temps réel</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked disabled>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-info">
+                        <h5>Email Alerts</h5>
+                        <p>Récapitulatif</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked disabled>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

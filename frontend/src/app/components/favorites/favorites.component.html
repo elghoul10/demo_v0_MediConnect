@@ -1,0 +1,159 @@
+<div class="favorites-content-wrapper">
+    <!-- Header Section -->
+    <div class="favorites-header">
+        <div class="header-info">
+            <h2>Mes Favoris <span class="count-badge">8</span></h2>
+            <p>Retrouvez ici tous les professionnels de santé que vous avez sauvegardés.</p>
+        </div>
+        <div class="header-actions">
+            <div class="search-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <input type="text" placeholder="Rechercher dans vos favoris...">
+            </div>
+            <select class="filter-select">
+                <option>Toutes les catégories</option>
+                <option>Santé</option>
+                <option>Beauté</option>
+                <option>Services</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Favorites Grid -->
+    <div class="favorites-grid">
+        <!-- Professional Card 1 -->
+        <div class="fav-card">
+            <div class="card-image">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect fill='%236B7FFF' width='100%25' height='100%25'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='24' fill='white' font-family='Arial'%3EDr. Ahmed%3C/text%3E%3C/svg%3E"
+                    alt="Dr. Ahmed Ben Salem">
+                <button class="fav-btn active" title="Retirer des favoris">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                </button>
+                <div class="rating-badge">4.9 ★</div>
+            </div>
+            <div class="card-content">
+                <div class="prof-tag">Santé</div>
+                <h3>Dr. Ahmed Ben Salem</h3>
+                <p class="prof-specialty">Cardiologue - طبيب القلب</p>
+                <p class="prof-address">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    Tunis, Menzah 5
+                </p>
+                <div class="card-actions">
+                    <button class="btn btn-primary">Réserver</button>
+                    <button class="btn btn-outline" [routerLink]="['/professionals', '1']">Profil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Professional Card 2 -->
+        <div class="fav-card">
+            <div class="card-image">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect fill='%23FF8066' width='100%25' height='100%25'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='24' fill='white' font-family='Arial'%3ESalon Luna%3C/text%3E%3C/svg%3E"
+                    alt="Salon Luna">
+                <button class="fav-btn active">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                </button>
+                <div class="rating-badge">4.8 ★</div>
+            </div>
+            <div class="card-content">
+                <div class="prof-tag beauty">Beauté</div>
+                <h3>Salon Luna</h3>
+                <p class="prof-specialty">Coiffure & Esthétique</p>
+                <p class="prof-address">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    Sousse, Khezama
+                </p>
+                <div class="card-actions">
+                    <button class="btn btn-primary">Réserver</button>
+                    <button class="btn btn-outline">Profil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Professional Card 3 -->
+        <div class="fav-card">
+            <div class="card-image">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect fill='%2348BB78' width='100%25' height='100%25'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='24' fill='white' font-family='Arial'%3EDr. Sarra%3C/text%3E%3C/svg%3E"
+                    alt="Dr. Sarra Mansour">
+                <button class="fav-btn active">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                </button>
+                <div class="rating-badge">4.7 ★</div>
+            </div>
+            <div class="card-content">
+                <div class="prof-tag">Santé</div>
+                <h3>Dr. Sarra Mansour</h3>
+                <p class="prof-specialty">Chirurgien-Dentiste</p>
+                <p class="prof-address">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    Tunis, Ennasr 2
+                </p>
+                <div class="card-actions">
+                    <button class="btn btn-primary">Réserver</button>
+                    <button class="btn btn-outline">Profil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Professional Card 4 -->
+        <div class="fav-card">
+            <div class="card-image">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect fill='%23F59E0B' width='100%25' height='100%25'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='24' fill='white' font-family='Arial'%3EMécano Pro%3C/text%3E%3C/svg%3E"
+                    alt="Mécano Pro">
+                <button class="fav-btn active">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                </button>
+                <div class="rating-badge">4.6 ★</div>
+            </div>
+            <div class="card-content">
+                <div class="prof-tag services">Services</div>
+                <h3>Mécano Pro</h3>
+                <p class="prof-specialty">Mécanique & Entretien</p>
+                <p class="prof-address">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    Ariana, Sogex
+                </p>
+                <div class="card-actions">
+                    <button class="btn btn-primary">Réserver</button>
+                    <button class="btn btn-outline">Profil</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State (Hidden) -->
+    <div class="empty-state" style="display: none;">
+        <div class="empty-icon">❤</div>
+        <h3>Aucun favori pour le moment</h3>
+        <p>Explorez les professionnels et cliquez sur le coeur pour les ajouter ici.</p>
+        <button class="btn btn-primary" routerLink="/professionals">Parcourir les professionnels</button>
+    </div>
+</div>

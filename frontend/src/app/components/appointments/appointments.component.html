@@ -1,0 +1,1331 @@
+<div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+<div class="floating-symbols" aria-hidden="true">
+    <span class="fs" *ngFor="let s of floatingSymbols" [style.left]="s.left" [style.font-size]="s.size"
+        [style.animation-duration]="s.duration" [style.animation-delay]="s.delay">{{ s.icon }}</span>
+</div>
+
+<!-- ════ MODAL: NOUVEAU RDV ════ -->
+<div class="modal-overlay" *ngIf="showNewAppointmentModal" (click)="closeNewAppointmentModal()">
+    <div class="modal" (click)="$event.stopPropagation()" style="max-width:520px;max-height:90vh;overflow-y:auto">
+        <div class="modal-head">
+            <div>
+                <h2 style="display:flex;align-items:center;gap:.6rem;font-size:1.2rem">
+                    <span
+                        style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--sky),var(--sky-d));display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px var(--sky-glow)">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                    </span>
+                    Nouveau Rendez-vous
+                </h2>
+                <p style="margin-top:.25rem;color:var(--muted);font-size:.82rem">Remplissez les informations du patient
+                </p>
+            </div>
+            <button class="modal-close" (click)="closeNewAppointmentModal()">✕</button>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group" style="margin-bottom:.9rem">
+                <label style="display:flex;align-items:center;gap:.4rem">Prénom</label>
+                <input type="text" placeholder="Jean" [(ngModel)]="newAppointment.patientFirstName">
+            </div>
+            <div class="form-group" style="margin-bottom:.9rem">
+                <label>Nom</label>
+                <input type="text" placeholder="Dupont" [(ngModel)]="newAppointment.patientLastName">
+            </div>
+        </div>
+
+        <!-- SEXE -->
+        <div class="form-group" style="margin-bottom:.9rem">
+            <label style="display:flex;align-items:center;gap:.4rem">Sexe</label>
+            <div class="sex-toggle">
+                <button class="sex-btn male" [class.selected]="newAppointment.patientGender === 'M'"
+                    (click)="newAppointment.patientGender = 'M'" type="button">
+                    Homme
+                </button>
+                <button class="sex-btn female" [class.selected]="newAppointment.patientGender === 'F'"
+                    (click)="newAppointment.patientGender = 'F'" type="button">
+                    Femme
+                </button>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group" style="margin-bottom:.9rem">
+                <label style="display:flex;align-items:center;gap:.4rem">Téléphone</label>
+                <input type="tel" placeholder="55 123 456" [(ngModel)]="newAppointment.patientPhone">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group" style="margin-bottom:.9rem">
+                <label style="display:flex;align-items:center;gap:.4rem">Date</label>
+                <input type="date" [(ngModel)]="newAppointment.appointmentDate">
+            </div>
+            <div class="form-group" style="margin-bottom:.9rem">
+                <label style="display:flex;align-items:center;gap:.4rem">Heure</label>
+                <input type="time" [(ngModel)]="newAppointment.startTime">
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:1.2rem">
+            <label style="display:flex;align-items:center;gap:.4rem">Type de consultation</label>
+            <div class="type-toggle">
+                <button class="type-btn t-consultation" [class.selected]="newAppointment.type === 'Consultation'"
+                    (click)="newAppointment.type = 'Consultation'" type="button">
+                    Consultation
+                </button>
+                <button class="type-btn t-suivi" [class.selected]="newAppointment.type === 'Suivi'"
+                    (click)="newAppointment.type = 'Suivi'" type="button">
+                    Suivi
+                </button>
+                <button class="type-btn t-urgence" [class.selected]="newAppointment.type === 'Urgence'"
+                    (click)="newAppointment.type = 'Urgence'" type="button">
+                    Urgence
+                </button>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="modal-btn cancel" (click)="closeNewAppointmentModal()">Annuler</button>
+            <button class="modal-btn confirm" (click)="saveNewAppointment()">Enregistrer</button>
+        </div>
+    </div>
+</div>
+
+<!-- ════ MODAL: INDISPONIBILITÉ ════ -->
+<div class="modal-overlay" *ngIf="showBlockageModal" (click)="showBlockageModal = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+            <div>
+                <h2>🚫 Nouvelle Indisponibilité</h2>
+                <p>Congé ou pause</p>
+            </div>
+            <button class="modal-close" (click)="showBlockageModal = false">✕</button>
+        </div>
+        <div class="form-group"><label>Type</label>
+            <select [(ngModel)]="newBlockage.type">
+                <option value="PAUSE">Pause Déjeuner</option>
+                <option value="CONGE">Congé</option>
+                <option value="OTHER">Autre</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Date début</label><input type="date" [(ngModel)]="newBlockage.startDate">
+            </div>
+            <div class="form-group"><label>Date fin</label><input type="date" [(ngModel)]="newBlockage.endDate"></div>
+        </div>
+        <div class="form-row" *ngIf="newBlockage.type === 'PAUSE'">
+            <div class="form-group"><label>Heure début</label><input type="time" [(ngModel)]="newBlockage.startTime">
+            </div>
+            <div class="form-group"><label>Heure fin</label><input type="time" [(ngModel)]="newBlockage.endTime"></div>
+        </div>
+        <div class="form-group"><label>Motif (optionnel)</label><textarea rows="2" [(ngModel)]="newBlockage.reason"
+                placeholder="Ex: Réunion, personnel…"></textarea></div>
+        <div class="modal-actions">
+            <button class="modal-btn cancel" (click)="showBlockageModal = false">Annuler</button>
+            <button class="modal-btn confirm" (click)="saveBlockage()">Enregistrer</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ════ PAGE ════ -->
+<div class="page">
+    <header class="top-header">
+        <div class="header-left">
+            <div class="header-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+            </div>
+            <div>
+                <div class="page-title">مواعيدي / Mes Rendez-vous</div>
+                <div class="page-subtitle">Gérez tous vos rendez-vous en un seul endroit</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn-icon primary" data-tip="Nouveau RDV" *ngIf="isProfessional"
+                (click)="openNewAppointmentModal()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-card sc-upcoming" (click)="setTab('upcoming')">
+            <div class="stat-icon amber">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                </svg>
+            </div>
+            <div>
+                <div class="stat-num">{{ getAppointmentsCount('UPCOMING') }}</div>
+                <div class="stat-lbl">À venir</div>
+            </div>
+        </div>
+        <div class="stat-card sc-confirmed" (click)="setTab('confirmed')">
+            <div class="stat-icon sky">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+            </div>
+            <div>
+                <div class="stat-num">{{ getAppointmentsCount('CONFIRMED') }}</div>
+                <div class="stat-lbl">Confirmés</div>
+            </div>
+        </div>
+        <div class="stat-card sc-completed" (click)="setTab('completed')">
+            <div class="stat-icon emerald">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="8 12 11 15 16 9" />
+                </svg>
+            </div>
+            <div>
+                <div class="stat-num">{{ getAppointmentsCount('COMPLETED') }}</div>
+                <div class="stat-lbl">Complétés</div>
+            </div>
+        </div>
+        <div class="stat-card sc-cancelled" (click)="setTab('cancelled')">
+            <div class="stat-icon rose">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="15" y1="9" x2="9" y2="15" />
+                    <line x1="9" y1="9" x2="15" y2="15" />
+                </svg>
+            </div>
+            <div>
+                <div class="stat-num">{{ getAppointmentsCount('CANCELLED') }}</div>
+                <div class="stat-lbl">Annulés</div>
+            </div>
+        </div>
+        <div class="stat-card sc-past" *ngIf="isProfessional" (click)="togglePastAppointments()">
+            <div class="stat-icon violet">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 8 14" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" stroke-width="3" stroke-linecap="round" />
+                </svg>
+            </div>
+            <div>
+                <div class="stat-num">{{ getAbsenceCount() }}</div>
+                <div class="stat-lbl">Absences</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-bar" id="tabsBar">
+        <button class="tab-btn" [class.active]="currentTab === 'upcoming'" (click)="setTab('upcoming')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+            </svg>
+            À venir <span class="tab-badge">{{ getAppointmentsCount('UPCOMING') }}</span>
+        </button>
+        <button class="tab-btn" [class.active]="currentTab === 'confirmed'" (click)="setTab('confirmed')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Confirmés <span class="tab-badge">{{ getAppointmentsCount('CONFIRMED') }}</span>
+        </button>
+        <button class="tab-btn" [class.active]="currentTab === 'completed'" (click)="setTab('completed')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            Complétés <span class="tab-badge">{{ getAppointmentsCount('COMPLETED') }}</span>
+        </button>
+        <button class="tab-btn" [class.active]="currentTab === 'cancelled'" (click)="setTab('cancelled')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="15" y1="9" x2="9" y2="15" />
+                <line x1="9" y1="9" x2="15" y2="15" />
+            </svg>
+            Annulés <span class="tab-badge">{{ getAppointmentsCount('CANCELLED') }}</span>
+        </button>
+        <button class="tab-btn" *ngIf="isProfessional" [class.active]="currentTab === 'availability'"
+            (click)="setTab('availability')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+            </svg>
+            Disponibilité
+        </button>
+        <button class="tab-btn" *ngIf="isProfessional" [class.active]="currentTab === 'waitlist'"
+            (click)="setTab('waitlist')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+            </svg>
+            Attente <span class="tab-badge" *ngIf="waitlist.length > 0">{{ waitlist.length }}</span>
+        </button>
+        <button class="tab-btn" *ngIf="isProfessional" [class.active]="currentTab === 'past' || showPastAppointmentsTab"
+            (click)="togglePastAppointments()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+            </svg>
+            Passés <span class="tab-badge" *ngIf="pastAppointments.length > 0">{{ pastAppointments.length }}</span>
+        </button>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="controls-bar" *ngIf="!['availability','waitlist'].includes(currentTab) && !showPastAppointmentsTab">
+        <div class="controls-top">
+            <div class="view-toggle">
+                <button class="view-btn" [class.active]="currentView === 'list'" data-tip="Vue Liste"
+                    (click)="setView('list')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="8" y1="6" x2="21" y2="6" />
+                        <line x1="8" y1="12" x2="21" y2="12" />
+                        <line x1="8" y1="18" x2="21" y2="18" />
+                        <circle cx="3" cy="6" r="1" />
+                        <circle cx="3" cy="12" r="1" />
+                        <circle cx="3" cy="18" r="1" />
+                    </svg>
+                </button>
+                <button class="view-btn" [class.active]="currentView === 'calendar'" data-tip="Vue Calendrier"
+                    (click)="setView('calendar')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                </button>
+            </div>
+            <div class="search-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                </svg>
+                <input class="search-input" type="text" [(ngModel)]="searchTerm" (input)="onFilterChange()"
+                    placeholder="Rechercher un patient, type…">
+            </div>
+        </div>
+
+        <!-- ═══ FILTERS ROW ═══ -->
+        <div class="filters-row">
+            <span class="filter-label">Filtres</span>
+
+            <!-- ── SEXE ── -->
+            <div class="filter-age-wrap" #genderFilterContainer [class.has-filter]="genderFilter !== 'all'"
+                style="position:relative">
+                <button class="filter-icon-btn" data-tip="Sexe" (click)="toggleGenderPopover()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                </button>
+                <div class="gender-popover" [class.hidden]="!showGenderPopover">
+                    <button class="gender-option" [class.active]="genderFilter === 'all'"
+                        (click)="setGenderFilter('all')">Tous</button>
+                    <button class="gender-option g-male" [class.active]="genderFilter === 'M'"
+                        (click)="setGenderFilter('M')">Homme</button>
+                    <button class="gender-option g-female" [class.active]="genderFilter === 'F'"
+                        (click)="setGenderFilter('F')">Femme</button>
+                </div>
+                <div class="age-active-dot"></div>
+            </div>
+
+            <!-- ── ÂGE ── -->
+            <div class="filter-age-wrap" #ageFilterContainer [class.has-filter]="ageFilter !== 'all'"
+                style="position:relative">
+                <button class="filter-icon-btn" data-tip="Tranche d'âge" (click)="toggleAgePopover()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                    </svg>
+                </button>
+                <div class="age-popover" [class.hidden]="!showAgePopover">
+                    <div class="age-presets">
+                        <button class="age-preset-btn" [class.active]="ageFilter === 'child'"
+                            (click)="setAgeFilter('child')">Enfant &lt;18</button>
+                        <button class="age-preset-btn" [class.active]="ageFilter === 'adult'"
+                            (click)="setAgeFilter('adult')">Adulte 18–59</button>
+                        <button class="age-preset-btn" [class.active]="ageFilter === 'senior'"
+                            (click)="setAgeFilter('senior')">Senior 60+</button>
+                        <button class="age-preset-btn" [class.active]="ageFilter === 'all'"
+                            (click)="setAgeFilter('all')">Tous</button>
+                    </div>
+                </div>
+                <div class="age-active-dot"></div>
+            </div>
+
+            <!-- ── TYPE ── -->
+            <button class="filter-icon-btn" data-tip="Consultation" [class.active]="activeTypes.has('Consultation')"
+                (click)="toggleTypeFilter('Consultation')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path
+                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.5 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.41 1.18h3a2 2 0 0 1 2 1.72z" />
+                </svg>
+            </button>
+            <button class="filter-icon-btn" data-tip="Suivi" [class.active]="activeTypes.has('Suivi')"
+                (click)="toggleTypeFilter('Suivi')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M3 3v18h18" />
+                    <path d="m19 9-5 5-4-4-3 3" />
+                </svg>
+            </button>
+
+            <div class="filter-divider"></div>
+
+            <!-- ── PÉRIODE ── -->
+            <button class="filter-icon-btn filter-icon-labeled" [class.per-today]="periodFilter === 'today'"
+                data-tip="Aujourd'hui" (click)="togglePeriodFilter('today')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span class="fil-lbl">Auj.</span>
+            </button>
+            <button class="filter-icon-btn filter-icon-labeled" [class.per-week]="periodFilter === 'thisWeek'"
+                data-tip="Cette semaine" (click)="togglePeriodFilter('thisWeek')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="2" y="3" width="20" height="18" rx="2" />
+                    <line x1="2" y1="9" x2="22" y2="9" />
+                </svg>
+                <span class="fil-lbl">Sem.</span>
+            </button>
+            <button class="filter-icon-btn filter-icon-labeled" [class.per-month]="periodFilter === 'thisMonth'"
+                data-tip="Ce mois" (click)="togglePeriodFilter('thisMonth')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="2" y="4" width="20" height="18" rx="2" />
+                    <line x1="2" y1="10" x2="22" y2="10" />
+                </svg>
+                <span class="fil-lbl">Mois</span>
+            </button>
+
+            <div class="filter-divider"></div>
+
+            <!-- ── Quick: Urgence ── -->
+            <button class="qf-pill p-urgence" data-tip="Urgences" [class.active]="activeQF.urgence"
+                (click)="toggleQF('urgence')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+            </button>
+            <!-- ── Quick: En Ligne ── -->
+            <button class="qf-pill p-online" data-tip="En ligne" [class.active]="activeQF.online"
+                (click)="toggleQF('online')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+                    <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+                    <line x1="12" y1="20" x2="12.01" y2="20" stroke-width="3" stroke-linecap="round" />
+                </svg>
+            </button>
+
+            <button class="filter-icon-btn" data-tip="Réinitialiser" (click)="resetFilters()"
+                style="margin-left:.2rem;color:var(--rose)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- ═══ ACTIVE FILTERS BAR (badge display) ═══ -->
+        <div class="active-filters-bar"
+            *ngIf="genderFilter !== 'all' || ageFilter !== 'all' || activeTypes.size > 0 || periodFilter !== 'all' || activeQF.urgence">
+            <div class="filter-badge" *ngIf="genderFilter !== 'all'">
+                <span>Sexe: <b>{{ genderFilter === 'M' ? 'Homme' : 'Femme' }}</b></span>
+                <button class="clear-filter-btn" (click)="setGenderFilter('all')">✕</button>
+            </div>
+            <div class="filter-badge" *ngIf="ageFilter !== 'all'">
+                <span>Âge: <b>{{ ageFilter === 'child' ? 'Enfant' : (ageFilter === 'adult' ? 'Adulte' : 'Senior')
+                        }}</b></span>
+                <button class="clear-filter-btn" (click)="setAgeFilter('all')">✕</button>
+            </div>
+            <div class="filter-badge" *ngFor="let t of activeTypes">
+                <span>Type: <b>{{ t }}</b></span>
+                <button class="clear-filter-btn" (click)="toggleTypeFilter(t)">✕</button>
+            </div>
+            <div class="filter-badge" *ngIf="periodFilter !== 'all'">
+                <span>Période: <b>{{ periodFilter === 'today' ? "Aujourd'hui" : (periodFilter === 'thisWeek' ? 'Semaine'
+                        : 'Mois') }}</b></span>
+                <button class="clear-filter-btn" (click)="togglePeriodFilter(periodFilter)">✕</button>
+            </div>
+            <div class="filter-badge" *ngIf="activeQF.urgence">
+                <span><b>⚠ Urgence</b></span>
+                <button class="clear-filter-btn" (click)="toggleQF('urgence')">✕</button>
+            </div>
+            <button class="clear-all-filters" (click)="resetFilters()">Tout effacer</button>
+        </div>
+    </div>
+
+    <!-- LIST VIEW -->
+    <div
+        *ngIf="['upcoming','confirmed','completed','cancelled'].includes(currentTab) && currentView === 'list' && !showPastAppointmentsTab">
+        <div class="appointments-list" *ngIf="filteredAppointments.length > 0">
+            <div class="appt-card" *ngFor="let app of filteredAppointments; let i = index"
+                [attr.data-status]="app.status" [class.is-emergency]="app.isEmergency || activeTypes.has('Urgence')"
+                [ngClass]="'status-' + app.status" [style.animation-delay]="i * 0.07 + 's'">
+
+                <div class="card-body">
+                    <div class="card-top">
+                        <div class="person-row">
+                            <div class="person-avatar">
+                                {{ isProfessional ? ((app.patientFirstName[0] || '') + (app.patientLastName[0] || '')) :
+                                (app.professional?.name?.[0] || 'P') }}
+                            </div>
+                            <div class="person-info">
+                                <div class="person-name"
+                                    style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                                    {{ isProfessional ? ((app.patientFirstName || '') + ' ' + (app.patientLastName ||
+                                    '')) : (app.professional?.name || 'Professionnel') }}
+
+                                    <span class="meta-pill" style="margin-left:auto"
+                                        *ngIf="isProfessional && app.patientBirthDate">
+                                        🎂 {{ calculateAge(app.patientBirthDate) }} ans
+                                    </span>
+                                    <span class="meta-pill" *ngIf="isProfessional"
+                                        [class.male]="app.patientGender === 'M'"
+                                        [class.female]="app.patientGender === 'F'">
+                                        {{ app.patientGender === 'M' ? '♂ H' : (app.patientGender === 'F' ? '♀ F' : '👤
+                                        ?') }}
+                                    </span>
+                                </div>
+                                <div class="person-meta" *ngIf="isProfessional">
+                                    <span class="meta-pill">📞 {{ app.patientPhone }}</span>
+                                    <span class="meta-pill" *ngIf="app.patientEmail">✉️ {{ app.patientEmail }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="badges-col">
+                            <span class="emergency-badge" *ngIf="app.isEmergency">🔥 URGENCE</span>
+                            <span class="status-badge" [class.sb-pending]="app.status === 'PENDING'"
+                                [class.sb-confirmed]="app.status === 'CONFIRMED'"
+                                [class.sb-cancelled]="app.status === 'CANCELLED'"
+                                [class.sb-completed]="app.status === 'COMPLETED'"
+                                [class.sb-waitlist]="app.status === 'WAITLIST'">
+                                <span class="status-dot"></span>
+                                {{ app.status === 'PENDING' ? 'En attente' : app.status === 'CONFIRMED' ? 'Confirmé' :
+                                app.status === 'CANCELLED' ? 'Annulé' : app.status === 'WAITLIST' ? 'Liste d\'attente' :
+                                'Complété' }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="details-row">
+                        <div class="detail-chip">
+                            <div class="chip-icon">📅</div>
+                            <div class="chip-info">
+                                <div class="chip-lbl">Date</div>
+                                <div class="chip-val">{{ app.appointmentDate | date:'dd MMM yyyy' }}</div>
+                            </div>
+                        </div>
+                        <div class="detail-chip">
+                            <div class="chip-icon">🕒</div>
+                            <div class="chip-info">
+                                <div class="chip-lbl">Heure</div>
+                                <div class="chip-val">{{ app.startTime | slice:0:5 }}</div>
+                            </div>
+                        </div>
+                        <div class="detail-chip">
+                            <div class="chip-icon">🩺</div>
+                            <div class="chip-info">
+                                <div class="chip-lbl">Type</div>
+                                <div class="chip-val">{{ app.type || 'Consultation' }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <button class="act-btn ab-detail" data-tip="Détails" (click)="openDetailsModal(app)">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                            Détails
+                        </button>
+                        <ng-container *ngIf="['PENDING','CONFIRMED'].includes(app.status || '')">
+                            <button class="act-btn ab-reschedule" data-tip="Reprogrammer" *ngIf="isProfessional"
+                                (click)="rescheduleAppointment(app)">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path d="M23 4v6h-6" />
+                                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                                </svg>
+                                Reprogrammer
+                            </button>
+                            <button class="act-btn ab-confirm" data-tip="Accepter"
+                                *ngIf="(app.status === 'PENDING' || app.status === 'WAITLIST') && isProfessional"
+                                (click)="confirmAppointment(app)">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                                Accepter
+                            </button>
+                            <button class="act-btn ab-cancel" data-tip="Annuler" (click)="cancelAppointment(app)">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                                Annuler
+                            </button>
+                            <button class="act-btn ab-complete" *ngIf="app.status === 'CONFIRMED' && isProfessional"
+                                (click)="completeAppointment(app)">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                    <polyline points="22 4 12 14.01 9 11.01" />
+                                </svg>
+                                Compléter
+                            </button>
+                        </ng-container>
+
+                        <ng-container *ngIf="app.status === 'COMPLETED' && isProfessional">
+                            <button class="act-btn ab-transfer" *ngIf="!isPatientInMyList(app)"
+                                (click)="addToMyPatients(app)">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                    <circle cx="8.5" cy="7" r="4" />
+                                    <line x1="20" y1="8" x2="20" y2="14" />
+                                    <line x1="23" y1="11" x2="17" y2="11" />
+                                </svg>
+                                Ajouter à Mes Patients
+                            </button>
+                            <ng-container *ngIf="isPatientInMyList(app)">
+                                <button class="act-btn ab-consult" (click)="openConsultationModal(app)">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                        <polyline points="14 2 14 8 20 8" />
+                                        <line x1="16" y1="13" x2="8" y2="13" />
+                                        <line x1="16" y1="17" x2="8" y2="17" />
+                                    </svg>
+                                    Consultation
+                                </button>
+                                <button class="act-btn ab-med" (click)="openMedicationModal(app)">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5">
+                                        <path
+                                            d="m10.5 20.5 10-10a4.243 4.243 0 0 0-6-6l-10 10a4.243 4.243 0 0 0 6 6z" />
+                                        <line x1="8.5" y1="8.5" x2="15.5" y2="15.5" />
+                                    </svg>
+                                    Médicament
+                                </button>
+                            </ng-container>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="empty-state" *ngIf="filteredAppointments.length === 0">
+            <div class="empty-icon-ring"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9"
+                    stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                </svg></div>
+            <h3>Aucun rendez-vous</h3>
+            <p>Aucun résultat pour ce filtre.</p>
+        </div>
+    </div>
+
+    <!-- CALENDAR VIEW -->
+    <div
+        *ngIf="['upcoming','confirmed','completed','cancelled'].includes(currentTab) && currentView === 'calendar' && !showPastAppointmentsTab">
+        <div class="calendar-wrap">
+            <!-- Left: Mini calendar panel -->
+            <div class="calendar-panel">
+                <div class="cal-header">
+                    <h2>{{ currentMonthName }} {{ currentYear }}</h2>
+                    <div class="cal-nav">
+                        <button class="cal-nav-btn" (click)="changeMonth(-1)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <polyline points="15 18 9 12 15 6" />
+                            </svg>
+                        </button>
+                        <button class="cal-nav-btn" (click)="changeMonth(1)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <polyline points="9 18 15 12 9 6" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="cal-weekdays">
+                    <div>Lun</div>
+                    <div>Mar</div>
+                    <div>Mer</div>
+                    <div>Jeu</div>
+                    <div>Ven</div>
+                    <div>Sam</div>
+                    <div>Dim</div>
+                </div>
+                <div class="cal-grid">
+                    <div *ngFor="let cell of calendarDays" class="cal-day" [ngClass]="cell.class"
+                        (click)="selectDate(cell)">
+                        <span *ngIf="cell.day">{{ cell.day }}</span>
+                        <div class="day-dot" *ngIf="cell.appointments.length > 0">{{ cell.appointments.length }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Day sidebar with timeline -->
+            <div class="day-sidebar">
+                <div class="day-sidebar-head" *ngIf="selectedDay && selectedDay.day !== null">
+                    <div class="day-num">{{ selectedDay.day }}</div>
+                    <div class="day-name">{{ selectedDayName }}</div>
+                </div>
+                <div class="day-sidebar-head" *ngIf="!selectedDay || selectedDay.day === null">
+                    <div class="day-num" style="font-size:2rem;">—</div>
+                    <div class="day-name">Sélectionnez un jour</div>
+                </div>
+
+                <div class="day-timeline" *ngIf="selectedDay && dayAppointments.length > 0">
+                    <div class="tl-item" *ngFor="let app of dayAppointments">
+                        <div class="tl-time">{{ app.startTime | slice:0:5 }}</div>
+                        <div class="tl-body" [class.ev-pending]="app.status === 'PENDING'"
+                            [class.ev-confirmed]="app.status === 'CONFIRMED'"
+                            [class.ev-cancelled]="app.status === 'CANCELLED'"
+                            [class.ev-completed]="app.status === 'COMPLETED'" [class.ev-emergency]="app.isEmergency">
+                            <h4>
+                                <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                                    {{ isProfessional ? ((app.patientFirstName || '') + ' ' + (app.patientLastName ||
+                                    '')) : (app.professional?.name || 'Professionnel') }}
+
+                                    <span class="meta-pill" style="margin-left:auto; font-size: 0.7rem;"
+                                        *ngIf="isProfessional && app.patientBirthDate">
+                                        🎂 {{ calculateAge(app.patientBirthDate) }} ans
+                                    </span>
+                                    <span class="meta-pill" style="font-size: 0.7rem;" *ngIf="isProfessional"
+                                        [class.male]="app.patientGender === 'M'"
+                                        [class.female]="app.patientGender === 'F'">
+                                        {{ app.patientGender === 'M' ? '♂ H' : (app.patientGender === 'F' ? '♀ F' : '👤
+                                        ?') }}
+                                    </span>
+                                </div>
+
+                                <span *ngIf="app.isEmergency"
+                                    style="font-size:.68rem;font-weight:800;color:var(--rose);margin-top:.3rem; display:block">⚠
+                                    URGENCE</span>
+                            </h4>
+                            <div class="tl-actions">
+                                <button class="tl-btn" title="Détails" (click)="openDetailsModal(app)">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </button>
+                                <button class="tl-btn reschedule-tl" title="Reprogrammer"
+                                    *ngIf="['PENDING','CONFIRMED'].includes(app.status || '') && isProfessional"
+                                    (click)="rescheduleAppointment(app)">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5">
+                                        <path d="M23 4v6h-6" />
+                                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                                    </svg>
+                                </button>
+                                <button class="tl-btn confirm-tl" title="Accepter"
+                                    *ngIf="app.status === 'PENDING' && isProfessional"
+                                    (click)="confirmAppointment(app)">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                </button>
+                                <button class="tl-btn cancel-tl" title="Annuler"
+                                    *ngIf="['PENDING','CONFIRMED'].includes(app.status || '')"
+                                    (click)="cancelAppointment(app)">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5">
+                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <p>{{ app.type || 'Consultation' }}</p>
+                        <div style="margin-top:.3rem;display:flex;gap:.4rem;flex-wrap:wrap">
+                            <span style="font-size:.72rem;color:var(--muted)" *ngIf="app.patientPhone">📞 {{
+                                app.patientPhone }}</span>
+                            <span style="font-size:.72rem;color:var(--muted)" *ngIf="app.patientEmail">✉️ {{
+                                app.patientEmail }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-day" *ngIf="!selectedDay || selectedDay.day === null">
+                Cliquez sur un jour pour voir les rendez-vous.
+            </div>
+            <div class="empty-day" *ngIf="selectedDay && selectedDay.day !== null && dayAppointments.length === 0">
+                Aucun rendez-vous ce jour.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TIMELINE VIEW (hourly grid) -->
+<div
+    *ngIf="['upcoming','confirmed','completed','cancelled'].includes(currentTab) && currentView === 'timeline' && !showPastAppointmentsTab">
+    <div class="timeline-header">
+        <div class="timeline-header-left">
+            <div class="timeline-header-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+            </div>
+            <div>
+                <div class="page-title">Vue Timeline</div>
+                <div class="page-subtitle">Planning horaire – {{ filteredAppointments.length }} rendez-vous</div>
+            </div>
+        </div>
+    </div>
+    <div class="timeline-grid" *ngIf="filteredAppointments.length > 0">
+        <div class="timeline-inner">
+            <ng-container *ngFor="let hour of timelineHours">
+                <div class="tl-row">
+                    <div class="tl-hour">{{ hour }}:00</div>
+                    <div class="tl-slots">
+                        <ng-container *ngFor="let app of filteredAppointments">
+                            <div class="tl-event"
+                                *ngIf="(app.startTime | slice:0:2) == (hour < 10 ? '0' + hour : '' + hour)"
+                                [class.ev-pending]="app.status === 'PENDING'"
+                                [class.ev-confirmed]="app.status === 'CONFIRMED'"
+                                [class.ev-cancelled]="app.status === 'CANCELLED'"
+                                [class.ev-completed]="app.status === 'COMPLETED'">
+                                <div class="tl-event-avatar">
+                                    {{ isProfessional ? ((app.patientFirstName[0] || '') + (app.patientLastName[0]
+                                    || '')) : (app.professional?.name?.[0] || 'P') }}
+                                </div>
+                                <div class="tl-event-body">
+                                    <div class="tl-event-name"
+                                        style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                                        {{ isProfessional ? ((app.patientFirstName || '') + '
+                                        ' + (app.patientLastName || '')) : (app.professional?.name ||
+                                        'Professionnel') }}
+
+                                        <span class="meta-pill" style="margin-left:auto; font-size:0.65rem;"
+                                            *ngIf="isProfessional && app.patientBirthDate">
+                                            🎂 {{ calculateAge(app.patientBirthDate) }} ans
+                                        </span>
+                                        <span class="meta-pill" style="font-size:0.65rem;" *ngIf="isProfessional"
+                                            [class.male]="app.patientGender === 'M'"
+                                            [class.female]="app.patientGender === 'F'">
+                                            {{ app.patientGender === 'M' ? '♂ H' : (app.patientGender === 'F' ? '♀ F' :
+                                            '👤 ?') }}
+                                        </span>
+                                    </div>
+                                    <div class="tl-event-meta">
+                                        <span>🕒 {{ app.startTime | slice:0:5 }}</span>
+                                        <span *ngIf="app.patientPhone">📞 {{ app.patientPhone }}</span>
+                                        <span>{{ app.type || 'Consultation' }}</span>
+                                        <span *ngIf="app.isEmergency" style="color:var(--rose);font-weight:800">⚠
+                                            URGENCE</span>
+                                    </div>
+                                </div>
+                                <div class="tl-event-actions">
+                                    <button class="tl-act-btn" data-tip="Détails" (click)="openDetailsModal(app)">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.5">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                    </button>
+                                    <button class="tl-act-btn" data-tip="Accepter"
+                                        *ngIf="app.status === 'PENDING' && isProfessional" style="color:var(--emerald)"
+                                        (click)="confirmAppointment(app)">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.5">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg>
+                                    </button>
+                                    <button class="tl-act-btn" data-tip="Annuler"
+                                        *ngIf="['PENDING','CONFIRMED'].includes(app.status || '')"
+                                        style="color:var(--rose)" (click)="cancelAppointment(app)">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.5">
+                                            <line x1="18" y1="6" x2="6" y2="18" />
+                                            <line x1="6" y1="6" x2="18" y2="18" />
+                                        </svg>
+                                    </button>
+                                    <ng-container *ngIf="app.status === 'COMPLETED' && isProfessional">
+                                        <button class="tl-act-btn" *ngIf="!isPatientInMyList(app)"
+                                            data-tip="Ajouter à Mes Patients" (click)="addToMyPatients(app)">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2.5">
+                                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                                <circle cx="8.5" cy="7" r="4" />
+                                                <line x1="20" y1="8" x2="20" y2="14" />
+                                                <line x1="23" y1="11" x2="17" y2="11" />
+                                            </svg>
+                                        </button>
+                                        <ng-container *ngIf="isPatientInMyList(app)">
+                                            <button class="tl-act-btn" data-tip="Consultation" style="color:var(--sky)"
+                                                (click)="openConsultationModal(app)">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="2.5">
+                                                    <path
+                                                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                                    <polyline points="14 2 14 8 20 8" />
+                                                    <line x1="16" y1="13" x2="8" y2="13" />
+                                                    <line x1="16" y1="17" x2="8" y2="17" />
+                                                </svg>
+                                            </button>
+                                            <button class="tl-act-btn" data-tip="Médicament" style="color:var(--violet)"
+                                                (click)="openMedicationModal(app)">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="2.5">
+                                                    <path
+                                                        d="m10.5 20.5 10-10a4.243 4.243 0 0 0-6-6l-10 10a4.243 4.243 0 0 0 6 6z" />
+                                                    <line x1="8.5" y1="8.5" x2="15.5" y2="15.5" />
+                                                </svg>
+                                            </button>
+                                        </ng-container>
+                                    </ng-container>
+                                </div>
+                            </div>
+                        </ng-container>
+                        <div class="tl-empty-hour" *ngIf="!hasAppointmentAtHour(hour)">Aucun rendez-vous</div>
+                    </div>
+                </div>
+            </ng-container>
+        </div>
+    </div>
+    <div class="empty-state" *ngIf="filteredAppointments.length === 0">
+        <div class="empty-icon-ring">📅</div>
+        <h3>Aucun rendez-vous</h3>
+        <p>La timeline est vide pour ces filtres.</p>
+    </div>
+</div>
+
+<!-- AVAILABILITY -->
+
+<div *ngIf="currentTab === 'availability'">
+    <div class="top-header" style="margin-bottom:1.5rem">
+        <div>
+            <div class="page-title">🗓️ Mes Pauses et Congés</div>
+            <div class="page-subtitle">Gérez vos indisponibilités</div>
+        </div>
+        <div class="header-actions">
+            <button class="btn-icon primary" data-tip="Nouvelle Indisponibilité" (click)="showBlockageModal = true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div class="avail-grid">
+        <div class="avail-card" *ngFor="let b of blockages" [ngClass]="b.type === 'PAUSE' ? 'pause' : 'conge'">
+            <div class="avail-card-head">
+                <div class="avail-icon">{{ b.type === 'PAUSE' ? '☕' : '🌴' }}</div>
+                <div>
+                    <div class="avail-name">{{ b.type === 'PAUSE' ? 'Pause' : 'Congé' }}</div>
+                    <div class="avail-dates">📅 {{ b.startDate }} → {{ b.endDate }}</div>
+                </div>
+            </div>
+            <div class="avail-reason" *ngIf="b.reason">{{ b.reason }}</div>
+            <div style="display:flex;gap:.6rem;margin-top:1rem">
+                <button class="btn-icon" style="flex:1" (click)="deleteBlockage(b.id || 0)"
+                    style="color:var(--rose)">🗑️ Supprimer</button>
+            </div>
+        </div>
+        <div class="empty-state" *ngIf="blockages.length === 0" style="grid-column: 1 / -1">
+            <h3>Aucune indisponibilité</h3>
+        </div>
+    </div>
+</div>
+
+<!-- WAITLIST -->
+<div *ngIf="currentTab === 'waitlist'">
+    <div class="top-header" style="margin-bottom:1.5rem">
+        <div>
+            <div class="page-title">⏳ Liste d'attente</div>
+            <div class="page-subtitle">Patients en attente d'un créneau</div>
+        </div>
+    </div>
+    <div class="waitlist-card" *ngFor="let entry of waitlist">
+        <div>
+            <strong>{{entry.patientFirstName}} {{entry.patientLastName}}</strong>
+            <div style="font-size:.85rem;color:var(--muted)">📞 {{entry.patientPhone}} · 📅 Souhaité:
+                {{entry.preferredDate}}</div>
+        </div>
+        <button class="btn-icon primary" style="width: auto; padding: 0 1rem;" (click)="promoteWaitlist(entry)">Proposer
+            RDV</button>
+    </div>
+    <div class="empty-state" *ngIf="waitlist.length === 0">
+        <h3>Liste d'attente vide</h3>
+    </div>
+</div>
+
+<!-- PAST APPOINTMENTS -->
+<div *ngIf="showPastAppointmentsTab" class="past-appointments-view">
+    <div class="section-header">
+        <h2>📋 Rendez-vous Passés</h2>
+        <p>Gérez les anciens rendez-vous et suivez les présences de vos patients.</p>
+    </div>
+
+    <div class="appointments-grid" *ngIf="pastAppointments.length > 0">
+        <div class="appointment-card past" *ngFor="let m of pastAppointments">
+            <div class="card-header">
+                <div class="patient-info">
+                    <div class="patient-avatar">
+                        {{ m.patientFirstName[0] }}{{ m.patientLastName[0] }}
+                    </div>
+                    <div class="patient-details">
+                        <h3>{{ m.patientFirstName }} {{ m.patientLastName }}</h3>
+                        <div class="patient-contact-strip">
+                            <span class="contact-pill" *ngIf="m.patientPhone">📞 {{ m.patientPhone }}</span>
+                            <span class="demographic-pill" *ngIf="m.patientBirthDate">🎂 {{
+                                calculateAge(m.patientBirthDate) }} ans</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="status-badges">
+                    <span class="badge" [ngClass]="m.status?.toLowerCase()">{{ m.status }}</span>
+                    <span class="badge confirmed"
+                        style="background:var(--emerald-soft); color:var(--emerald); border:1px solid var(--emerald); display:inline-flex; align-items:center; gap:0.4rem;"
+                        *ngIf="getPresenceStatus(m) === 'present'">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="3">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        Présent
+                    </span>
+                    <span class="badge cancelled" style="display:inline-flex; align-items:center; gap:0.4rem;"
+                        *ngIf="getPresenceStatus(m) === 'absent'">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="3">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                        Absent
+                    </span>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-item">
+                    <div class="detail-icon">📅</div>
+                    <div class="detail-info">
+                        <h5>Date</h5>
+                        <p>{{ m.appointmentDate | date:'dd MMM yyyy' }}</p>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon">🕒</div>
+                    <div class="detail-info">
+                        <h5>Heure</h5>
+                        <p>{{ m.startTime | slice:0:5 }}</p>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon">🩺</div>
+                    <div class="detail-info">
+                        <h5>Motif / Type</h5>
+                        <p>{{ m.type || 'Consultation' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Presence Selection (if unknown) -->
+            <div class="presence-section" *ngIf="getPresenceStatus(m) === 'unknown'">
+                <div class="presence-buttons">
+                    <button class="presence-btn present" (click)="markPresence(m.id || 0, true)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        Marquer Présent
+                    </button>
+                    <button class="presence-btn absent" (click)="markPresence(m.id || 0, false)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                        Marquer Absent
+                    </button>
+                </div>
+            </div>
+
+            <!-- Actions: Transfer or Medical Modules -->
+            <div class="transfer-section" *ngIf="isProfessional">
+                <button class="btn transfer" *ngIf="!isPatientInMyList(m)" (click)="addToMyPatients(m)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="8.5" cy="7" r="4" />
+                        <line x1="20" y1="8" x2="20" y2="14" />
+                        <line x1="23" y1="11" x2="17" y2="11" />
+                    </svg>
+                    Ajouter à Mes Patients
+                </button>
+
+                <div style="display:flex; gap:0.6rem;" *ngIf="isPatientInMyList(m)">
+                    <button class="btn"
+                        style="background:var(--violet-soft); color:var(--violet); border:1px solid var(--violet); padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; display:flex; align-items:center; gap:0.4rem;"
+                        (click)="openConsultationModal(m)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                        </svg>
+                        Consultation
+                    </button>
+                    <button class="btn"
+                        style="background:var(--rose-soft); color:var(--rose); border:1px solid var(--rose); padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; display:flex; align-items:center; gap:0.4rem;"
+                        (click)="openMedicationModal(m)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="m10.5 20.5 10-10a4.243 4.243 0 0 0-6-6l-10 10a4.243 4.243 0 0 0 6 6z" />
+                            <line x1="8.5" y1="8.5" x2="15.5" y2="15.5" />
+                        </svg>
+                        Médicament
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="empty-state" *ngIf="pastAppointments.length === 0">
+        <h3>Aucun rendez-vous passé</h3>
+    </div>
+</div>
+
+<!-- ════ MODAL: DÉTAILS RDV ════ -->
+<div class="modal-overlay" *ngIf="showDetailsModal" (click)="closeDetailsModal()">
+    <div class="modal" (click)="$event.stopPropagation()" style="max-width:550px">
+        <div class="modal-head">
+            <div>
+                <h2>🔍 Détails du Rendez-vous</h2>
+                <p>Informations complètes sur la séance</p>
+            </div>
+            <button class="modal-close" (click)="closeDetailsModal()">✕</button>
+        </div>
+
+        <!-- Patient Header Card -->
+        <div class="patient-details-card" *ngIf="selectedAppointment">
+            <div class="pdc-avatar">
+                {{ selectedAppointment.patientFirstName[0] }}{{ selectedAppointment.patientLastName[0] }}
+            </div>
+            <div class="pdc-info">
+                <h3>{{ selectedAppointment.patientFirstName }} {{ selectedAppointment.patientLastName }}</h3>
+                <div class="pdc-meta">
+                    <span class="meta-pill" *ngIf="selectedAppointment.patientBirthDate">
+                        🎂 {{ calculateAge(selectedAppointment.patientBirthDate) }} ans
+                    </span>
+                    <span class="meta-pill" [class.male]="selectedAppointment.patientGender === 'M'"
+                        [class.female]="selectedAppointment.patientGender === 'F'">
+                        {{ selectedAppointment.patientGender === 'M' ? '♂ Homme' : (selectedAppointment.patientGender
+                        ===
+                        'F' ? '♀ Femme' : '👤 Sexe ?') }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="details-grid" *ngIf="selectedAppointment">
+            <div class="detail-item">
+                <div class="detail-icon">📅</div>
+                <div class="detail-info">
+                    <h5>Date</h5>
+                    <p>{{ selectedAppointment.appointmentDate | date:'dd MMMM yyyy' }}</p>
+                </div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-icon">🕒</div>
+                <div class="detail-info">
+                    <h5>Heure</h5>
+                    <p>{{ selectedAppointment.startTime | slice:0:5 }}</p>
+                </div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-icon">🩺</div>
+                <div class="detail-info">
+                    <h5>Motif / Type</h5>
+                    <p>{{ selectedAppointment.type || 'Consultation' }}</p>
+                </div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-icon">📞</div>
+                <div class="detail-info">
+                    <h5>Téléphone</h5>
+                    <p>{{ selectedAppointment.patientPhone }}</p>
+                </div>
+            </div>
+            <div class="detail-item" *ngIf="selectedAppointment.patientEmail" style="grid-column: 1 / -1">
+                <div class="detail-icon">✉️</div>
+                <div class="detail-info">
+                    <h5>Email</h5>
+                    <p>{{ selectedAppointment.patientEmail }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="modal-btn confirm" (click)="closeDetailsModal()">Fermer</button>
+        </div>
+    </div>
+</div>
+
+<!-- ════ MODAL: REPROGRAMMER RDV ════ -->
+<div class="modal-overlay" *ngIf="showRescheduleModal" (click)="closeRescheduleModal()">
+    <div class="modal" (click)="$event.stopPropagation()" style="max-width:420px">
+        <div class="modal-head">
+            <div>
+                <h2>📅 Reprogrammer</h2>
+                <p>Modifier la date ou l'heure</p>
+            </div>
+            <button class="modal-close" (click)="closeRescheduleModal()">✕</button>
+        </div>
+
+        <div class="form-group" style="margin-bottom:1rem">
+            <label>Nouvelle Date</label>
+            <input type="date" [(ngModel)]="rescheduleData.appointmentDate">
+        </div>
+
+        <div class="form-group" style="margin-bottom:1.2rem">
+            <label>Nouvelle Heure</label>
+            <input type="time" [(ngModel)]="rescheduleData.startTime">
+        </div>
+
+        <div class="modal-actions">
+            <button class="modal-btn cancel" (click)="closeRescheduleModal()">Annuler</button>
+            <button class="modal-btn confirm" (click)="saveReschedule()">Enregistrer</button>
+        </div>
+    </div>
+</div>
+
+<!-- ════ MODAL: QUICK CONSULTATION ════ -->
+<div class="modal-overlay" *ngIf="showConsultationModal" (click)="showConsultationModal = false">
+    <div class="modal" (click)="$event.stopPropagation()" style="max-width:600px;max-height:90vh;overflow-y:auto">
+        <div class="modal-head">
+            <div>
+                <h2>📝 Saisie Consultation Rapide</h2>
+                <p>Pour le rendez-vous de {{ selectedCompletedApp?.patientFirstName }} {{
+                    selectedCompletedApp?.patientLastName || 'Patient' }}</p>
+            </div>
+            <button class="modal-close" (click)="showConsultationModal = false">✕</button>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Motif de la visite</label>
+                <input type="text" [(ngModel)]="newConsultationForm.reason" placeholder="Ex: Douleur, contrôle...">
+            </div>
+        </div>
+        <div class="form-group"><label>Diagnostic</label>
+            <textarea rows="2" [(ngModel)]="newConsultationForm.diagnosis"
+                placeholder="Évaluation clinique..."></textarea>
+        </div>
+        <div class="form-group"><label>Traitement / Conduite à tenir</label>
+            <textarea rows="2" [(ngModel)]="newConsultationForm.treatment"
+                placeholder="Prescriptions, actes..."></textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Évolution</label>
+                <select [(ngModel)]="newConsultationForm.evolution">
+                    <option value="AMELIORATION">Amélioration</option>
+                    <option value="STABLE">Stable</option>
+                    <option value="AGGRAVATION">Aggravation</option>
+                    <option value="GUERISON">Guérison</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Prochaine visite (Date)</label>
+                <input type="date" [(ngModel)]="newConsultationForm.nextVisitDate">
+            </div>
+            <div class="form-group"><label>Heure</label>
+                <input type="time" [(ngModel)]="newConsultationForm.nextVisitTime">
+            </div>
+        </div>
+        <div class="form-group"><label>Notes Privées</label>
+            <textarea rows="2" [(ngModel)]="newConsultationForm.notes" placeholder="Remarques internes..."></textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="modal-btn cancel" (click)="showConsultationModal = false">Annuler</button>
+            <button class="modal-btn confirm" (click)="saveQuickConsultation()">Enregistrer dans Dossier</button>
+        </div>
+    </div>
+</div>
+
+<!-- ════ MODAL: QUICK MEDICATION ════ -->
+<div class="modal-overlay" *ngIf="showMedicationModal" (click)="showMedicationModal = false">
+    <div class="modal" (click)="$event.stopPropagation()" style="max-width:520px;max-height:90vh;overflow-y:auto">
+        <div class="modal-head">
+            <div>
+                <h2>💊 Prescription Rapide</h2>
+                <p>Pour le rendez-vous de {{ selectedCompletedApp?.patientFirstName }} {{
+                    selectedCompletedApp?.patientLastName || 'Patient' }}</p>
+            </div>
+            <button class="modal-close" (click)="showMedicationModal = false">✕</button>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group"><label>Nom du Médicament *</label>
+                <input type="text" [(ngModel)]="newMedicationForm.name" placeholder="Ex: Paracétamol">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group"><label>Durée du traitement *</label>
+                <input type="text" [(ngModel)]="newMedicationForm.period" placeholder="Ex: 7 jours">
+            </div>
+            <div class="form-group"><label>Fois par jour *</label>
+                <input type="number" min="1" [(ngModel)]="newMedicationForm.timesPerDay" placeholder="1">
+            </div>
+        </div>
+        <div class="form-group"><label>Dosage/Posologie</label>
+            <input type="text" [(ngModel)]="newMedicationForm.dosage" placeholder="Ex: 1000mg, 1 comprimé...">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group"><label>Date début</label>
+                <input type="date" [(ngModel)]="newMedicationForm.startDate">
+            </div>
+            <div class="form-group"><label>Date fin</label>
+                <input type="date" [(ngModel)]="newMedicationForm.endDate">
+            </div>
+        </div>
+
+        <div class="form-group"><label>Image / Ordonnance (Optionnel)</label>
+            <input type="file" accept="image/*" (change)="onMedImageSelected($event)" class="f-input">
+        </div>
+
+        <div class="form-group"><label>Notes additionnelles</label>
+            <textarea rows="2" [(ngModel)]="newMedicationForm.notes"
+                placeholder="À prendre avec les repas..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+            <button class="modal-btn cancel" (click)="showMedicationModal = false">Annuler</button>
+            <button class="modal-btn confirm" (click)="saveQuickMedication()">Prescrire</button>
+        </div>
+    </div>
+</div>

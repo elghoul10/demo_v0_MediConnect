@@ -1,0 +1,341 @@
+<nav class="navbar">
+    <!-- Top bar -->
+    <div class="header-top-bar" *ngIf="!isLoggedIn">
+        <div class="container">
+            <div class="top-bar-content">
+                <div class="contact-info">
+                    <span>📞 Urgence: 190</span>
+                    <span class="separator">|</span>
+                    <span>✉️ contact&#64;mediconnect.tn</span>
+                </div>
+                <div class="lang-switch">
+                    <span>🇹🇳 Tunisie - العربية / Français</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container main-nav-container">
+        <!-- Logo -->
+        <div class="navbar-brand" routerLink="/">
+            <div class="logo-circle">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    style="width: 32px; height: 32px;">
+                    <!-- Staff -->
+                    <path d="M12 3V21" stroke="white" stroke-width="2.5" stroke-linecap="round" />
+                    <!-- Snake -->
+                    <path d="M16 7.5C16 9 14.5 10 12 10C9.5 10 8 11.5 8 13.5C8 15.5 9.5 17 12 17C14.5 17 16 18.5 16 20"
+                        stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M8 4.5C8 6 9.5 7 12 7C14.5 7 16 8 16 9.5" stroke="white" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-name">MediConnect</span>
+                <span class="brand-tagline">Santé & Bien-être</span>
+            </div>
+        </div>
+
+        <!-- Links publics (Cachés sur mobile via CSS) -->
+        <ul class="nav-links">
+            <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Accueil</a></li>
+            <li><a routerLink="/professionals" routerLinkActive="active">Professionnels</a></li>
+            <li><a href="#how-it-works">Comment ça marche</a></li>
+            <li><a href="#services">Services</a></li>
+        </ul>
+
+        <!-- Actions -->
+        <div class="nav-actions">
+            <!-- NON CONNECTÉ -->
+            <ng-template #loginBtn>
+                <button class="btn-login" (click)="login()">Connexion</button>
+                <button class="btn-signup-nav" routerLink="/signup">S'inscrire</button>
+            </ng-template>
+
+            <!-- CONNECTÉ -->
+            <ng-container *ngIf="isLoggedIn; else loginBtn">
+                <div class="user-section">
+                    <div class="user-profile-mini" [class.open]="isDropdownOpen" (click)="toggleDropdown()">
+                        <div class="avatar-mini">
+                            <img *ngIf="userProfile?.photoUrl" [src]="userProfile.photoUrl" alt="Avatar"
+                                class="avatar-img">
+                            <span *ngIf="!userProfile?.photoUrl">{{ getInitials(userProfile) }}</span>
+                        </div>
+                        <span class="user-name-mini">{{ userName }}</span>
+                        <span class="dropdown-arrow">▼</span>
+                    </div>
+
+                    <!-- MEGA DROPDOWN -->
+                    <div class="user-dropdown" [class.open]="isDropdownOpen">
+                        <!-- Header profil -->
+                        <div class="dropdown-profile-header">
+                            <div class="dropdown-avatar">
+                                <img *ngIf="userProfile?.photoUrl" [src]="userProfile.photoUrl" alt="Avatar"
+                                    class="avatar-img">
+                                <span *ngIf="!userProfile?.photoUrl">{{ getInitials(userProfile) }}</span>
+                                <div class="online-dot"></div>
+                            </div>
+                            <div class="dropdown-user-info">
+                                <h4>{{ userProfile?.firstName }} {{ userProfile?.lastName }}</h4>
+                                <p>{{ userProfile?.email || 'N/A' }}</p>
+                                <span class="dropdown-role-badge">
+                                    {{ isAdmin ? '🛡️ Admin' : (isProfessional ? '🩺 Pro' : '👤 Patient') }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Section 1: Navigation principale -->
+                        <div class="dropdown-section">
+                            <div class="dropdown-section-label">Navigation</div>
+
+                            <a routerLink="/dashboard" routerLinkActive="active"
+                                [routerLinkActiveOptions]="{exact: true}" (click)="closeDropdown()"
+                                class="dropdown-item">
+                                <div class="di-icon blue">🏠</div>
+                                <span class="di-label">Tableau de bord</span>
+                            </a>
+
+                            <!-- Rendez-vous direct -->
+                            <a routerLink="/dashboard/appointments" routerLinkActive="active"
+                                [routerLinkActiveOptions]="{exact: true}" (click)="closeDropdown()"
+                                class="dropdown-item">
+                                <div class="di-icon blue">📅</div>
+                                <span class="di-label">Mes Rendez-vous</span>
+                            </a>
+
+                            <a routerLink="/dashboard/historique" (click)="closeDropdown()" class="dropdown-item">
+                                <div class="di-icon purple">📝</div>
+                                <span class="di-label">Historique</span>
+                            </a>
+
+                            <a routerLink="/dashboard/favoris" (click)="closeDropdown()" class="dropdown-item">
+                                <div class="di-icon orange">⭐</div>
+                                <span class="di-label">Mes Favoris</span>
+                            </a>
+
+                            <!-- Ajout Messagerie -->
+                            <a routerLink="/dashboard/messagerie" (click)="closeDropdown()" class="dropdown-item">
+                                <div class="di-icon green" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                                    💬</div>
+                                <span class="di-label">Messagerie</span>
+                                <span class="di-badge new">Nouveau</span>
+                            </a>
+                        </div>
+
+                        <!-- Section 2: Pro seulement -->
+                        <div class="dropdown-section" *ngIf="isProfessional">
+                            <div class="dropdown-section-label">Espace Professionnel</div>
+
+                            <a routerLink="/dashboard/profile" (click)="closeDropdown()" class="dropdown-item">
+                                <div class="di-icon blue">👤</div>
+                                <span class="di-label">Mon Profil</span>
+                            </a>
+
+                            <a routerLink="/dashboard/mes-patients" (click)="closeDropdown()" class="dropdown-item">
+                                <div class="di-icon green">🗂️</div>
+                                <span class="di-label">Dossiers Patients</span>
+                                <span class="di-badge pro">Suivi</span>
+                            </a>
+
+                            <a routerLink="/dashboard/interactions" (click)="closeDropdown()" class="dropdown-item">
+                                <div class="di-icon purple">💬</div>
+                                <span class="di-label">Avis & Interactions</span>
+                                <span class="di-badge pro">Pro</span>
+                            </a>
+                        </div>
+
+                        <!-- Section 3: Gestion -->
+                        <div class="dropdown-section">
+                            <div class="dropdown-section-label">Gestion</div>
+
+                            <a (click)="closeDropdown()" class="dropdown-item">
+                                <div class="di-icon orange">💳</div>
+                                <span class="di-label">Paiements</span>
+                            </a>
+
+                            <a routerLink="/dashboard/notifications" (click)="closeDropdown()" class="dropdown-item">
+                                <div class="di-icon pink">🔔</div>
+                                <span class="di-label">Notifications</span>
+                                <span class="di-badge count">5</span>
+                            </a>
+
+                            <!-- Admin seulement -->
+                            <ng-container *ngIf="isAdmin">
+                                <a routerLink="/dashboard/utilisateurs" (click)="closeDropdown()" class="dropdown-item">
+                                    <div class="di-icon blue">👥</div>
+                                    <span class="di-label">Utilisateurs</span>
+                                    <span class="di-badge count">245</span>
+                                </a>
+                                <a routerLink="/dashboard/categories" (click)="closeDropdown()" class="dropdown-item">
+                                    <div class="di-icon purple">🗂</div>
+                                    <span class="di-label">Catégories</span>
+                                </a>
+                                <a routerLink="/dashboard/lieux" (click)="closeDropdown()" class="dropdown-item">
+                                    <div class="di-icon green"
+                                        style="background: rgba(16, 185, 129, 0.1); color: #10b981;">📍</div>
+                                    <span class="di-label">Lieux</span>
+                                </a>
+                            </ng-container>
+                        </div>
+
+                        <!-- Section 4: Compte -->
+                        <div class="dropdown-section">
+                            <a (click)="closeDropdown()" class="dropdown-item">
+                                <div class="di-icon">⚙️</div>
+                                <span class="di-label">Paramètres</span>
+                            </a>
+
+                            <button class="dropdown-item logout" (click)="logout(); closeDropdown()">
+                                <div class="di-icon">🚪</div>
+                                <span class="di-label">Déconnexion</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+
+            <!-- Hamburger mobile -->
+            <button class="hamburger" (click)="toggleMobileMenu()" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- ========================
+     MOBILE MENU
+     ======================== -->
+<div class="mobile-menu" [class.open]="isMobileMenuOpen">
+    <div class="mobile-overlay" (click)="closeMobileMenu()"></div>
+    <div class="mobile-panel">
+        <!-- Header mobile -->
+        <div class="mobile-header">
+            <div style="display:flex;align-items:center;gap:0.7rem;">
+                <div style="font-size:1.6rem;">⚕️</div>
+                <span style="color:white;font-weight:700;font-size:1.1rem;">MediConnect</span>
+            </div>
+            <button class="mobile-close" (click)="closeMobileMenu()">×</button>
+        </div>
+
+        <!-- User info mobile (si connecté) -->
+        <div class="mobile-user-info" *ngIf="isLoggedIn">
+            <div class="mobile-avatar">
+                <img *ngIf="userProfile?.photoUrl" [src]="userProfile.photoUrl" alt="Avatar" class="avatar-img">
+                <span *ngIf="!userProfile?.photoUrl">{{ getInitials(userProfile) }}</span>
+            </div>
+            <div>
+                <div class="mobile-user-name">{{ userProfile?.firstName }} {{ userProfile?.lastName }}</div>
+                <div class="mobile-user-email">{{ userProfile?.email }}</div>
+            </div>
+        </div>
+
+        <!-- Links publics -->
+        <div class="mobile-section-label">Navigation publique</div>
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"
+            (click)="closeMobileMenu()" class="mobile-item">
+            <span>🏥</span> Accueil
+        </a>
+        <a routerLink="/professionals" (click)="closeMobileMenu()" class="mobile-item">
+            <span>👨⚕️</span> Professionnels
+        </a>
+        <a href="#how-it-works" (click)="closeMobileMenu()" class="mobile-item">
+            <span>❓</span> Comment ça marche
+        </a>
+        <a href="#services" (click)="closeMobileMenu()" class="mobile-item">
+            <span>💼</span> Services
+        </a>
+
+        <hr class="mobile-divider">
+
+        <!-- Menu connecté -->
+        <div *ngIf="isLoggedIn">
+            <div class="mobile-section-label">Mon espace</div>
+
+            <a routerLink="/dashboard" (click)="closeMobileMenu()" class="mobile-item">
+                <span>🏠</span> Tableau de bord
+            </a>
+
+            <!-- RDV direct -->
+            <a routerLink="/dashboard/appointments" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"
+                (click)="closeMobileMenu()" class="mobile-item">
+                <span>📅</span>
+                <span style="flex:1">Mes Rendez-vous</span>
+            </a>
+
+            <a routerLink="/dashboard/historique" (click)="closeMobileMenu()" class="mobile-item">
+                <span>📝</span> Historique
+            </a>
+            <a routerLink="/dashboard/favoris" (click)="closeMobileMenu()" class="mobile-item">
+                <span>⭐</span> Mes Favoris
+            </a>
+            <a routerLink="/dashboard/messagerie" (click)="closeMobileMenu()" class="mobile-item">
+                <span>💬</span> Messagerie
+                <span class="mobile-badge pro">Flash</span>
+            </a>
+
+            <div class="mobile-section-label" *ngIf="isProfessional">Espace Pro</div>
+            <div *ngIf="isProfessional">
+                <a routerLink="/dashboard/profile" (click)="closeMobileMenu()" class="mobile-item">
+                    <span>👤</span> Mon Profil
+                </a>
+                <a routerLink="/dashboard/mes-patients" (click)="closeMobileMenu()" class="mobile-item">
+                    <span>🗂️</span> Dossiers Patients
+                    <span class="mobile-badge pro">Suivi</span>
+                </a>
+                <a routerLink="/dashboard/interactions" (click)="closeMobileMenu()" class="mobile-item">
+                    <span>💬</span> Avis & Interactions
+                    <span class="mobile-badge pro">Pro</span>
+                </a>
+            </div>
+
+            <hr class="mobile-divider">
+            <div class="mobile-section-label">Gestion</div>
+
+            <a (click)="closeMobileMenu()" class="mobile-item">
+                <span>💳</span> Paiements
+            </a>
+            <a routerLink="/dashboard/notifications" (click)="closeMobileMenu()" class="mobile-item">
+                <span>🔔</span> Notifications
+                <span class="mobile-badge count">5</span>
+            </a>
+
+            <div *ngIf="isAdmin">
+                <hr class="mobile-divider">
+                <div class="mobile-section-label">Administration</div>
+                <a routerLink="/dashboard/utilisateurs" (click)="closeMobileMenu()" class="mobile-item">
+                    <span>👥</span> Utilisateurs
+                    <span class="mobile-badge">245</span>
+                </a>
+                <a routerLink="/dashboard/categories" (click)="closeMobileMenu()" class="mobile-item">
+                    <span>🗂</span> Catégories
+                </a>
+                <a routerLink="/dashboard/lieux" (click)="closeMobileMenu()" class="mobile-item">
+                    <span>📍</span> Lieux
+                </a>
+            </div>
+
+            <hr class="mobile-divider">
+            <a (click)="closeMobileMenu()" class="mobile-item">
+                <span>⚙️</span> Paramètres
+            </a>
+            <button class="mobile-item mobile-logout" (click)="logout(); closeMobileMenu()">
+                <span>🚪</span> Déconnexion
+            </button>
+        </div>
+
+        <!-- Si non connecté -->
+        <div *ngIf="!isLoggedIn">
+            <hr class="mobile-divider">
+            <div style="padding:1rem 1.5rem;display:flex;flex-direction:column;gap:0.8rem;">
+                <button (click)="login(); closeMobileMenu()"
+                    style="background:white;color:var(--medical-primary);border:2px solid white;padding:0.7rem;border-radius:10px;font-weight:700;cursor:pointer;font-size:0.95rem;">
+                    Connexion
+                </button>
+                <button routerLink="/signup" (click)="closeMobileMenu()"
+                    style="background:rgba(255,255,255,0.15);color:white;border:2px solid rgba(255,255,255,0.3);padding:0.7rem;border-radius:10px;font-weight:700;cursor:pointer;font-size:0.95rem;">
+                    S'inscrire
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

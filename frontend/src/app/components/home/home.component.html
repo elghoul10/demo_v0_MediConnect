@@ -1,0 +1,300 @@
+<!-- Header/Hero is partially handled by global navbar, but the hero section here is specific -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <span class="hero-badge">🏥 Plateforme Médicale N°1 en Tunisie</span>
+                <h1 class="hero-title">
+                    Votre Santé, <br>
+                    <span class="gradient-text">Notre Priorité</span>
+                </h1>
+                <p class="hero-description">
+                    Trouvez et réservez en ligne les meilleurs professionnels de santé en Tunisie.
+                    Plus de 500+ médecins, pharmacies, cliniques et laboratoires vérifiés.
+                </p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary btn-large" routerLink="/professionals">
+                        <span>🔍</span>
+                        Trouver un Professionnel
+                    </button>
+                    <button class="btn btn-outline btn-large">
+                        <span>📱</span>
+                        Télécharger l'App
+                    </button>
+                </div>
+            </div>
+
+            <div class="hero-image">
+                <svg class="hero-illustration" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Medical Cross -->
+                    <rect x="220" y="150" width="60" height="200" rx="10" fill="url(#grad1)" />
+                    <rect x="150" y="220" width="200" height="60" rx="10" fill="url(#grad1)" />
+
+                    <!-- Stethoscope -->
+                    <circle cx="350" cy="100" r="40" fill="none" stroke="url(#grad2)" stroke-width="8" />
+                    <path d="M350 140 Q370 200 350 250" fill="none" stroke="url(#grad2)" stroke-width="8" />
+
+                    <!-- Pills -->
+                    <ellipse cx="120" cy="380" rx="30" ry="20" fill="#0EA5E9" opacity="0.6" />
+                    <ellipse cx="380" cy="400" rx="25" ry="18" fill="#8B5CF6" opacity="0.6" />
+
+                    <!-- Heart Monitor Line -->
+                    <path d="M50 450 L100 450 L120 430 L140 470 L160 430 L180 450 L450 450" fill="none" stroke="#10B981"
+                        stroke-width="4" />
+
+                    <defs>
+                        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#0EA5E9;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#8B5CF6;stop-opacity:1" />
+                        </linearGradient>
+                        <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#10B981;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#0EA5E9;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item animate-on-scroll">
+                <span class="stat-number" data-target="500">0</span>
+                <span class="stat-label">Professionnels Vérifiés</span>
+            </div>
+            <div class="stat-item animate-on-scroll">
+                <span class="stat-number" data-target="10000">0</span>
+                <span class="stat-label">Rendez-vous Réservés</span>
+            </div>
+            <div class="stat-item animate-on-scroll">
+                <span class="stat-number" data-target="95">0</span>
+                <span class="stat-label">% Satisfaction</span>
+            </div>
+            <div class="stat-item animate-on-scroll">
+                <span class="stat-number" data-target="24">0</span>
+                <span class="stat-label">Villes Couvertes</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section" id="services">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-badge">✨ Pourquoi MediConnect ?</span>
+            <h2 class="section-title">Des Services Exceptionnels</h2>
+            <p class="section-description">
+                Découvrez pourquoi des milliers de Tunisiens nous font confiance pour leur santé
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">🔍</div>
+                <h3 class="feature-title">Recherche Facile</h3>
+                <p class="feature-description">
+                    Trouvez rapidement le professionnel de santé qu'il vous faut grâce à nos filtres intelligents
+                </p>
+            </div>
+
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">📅</div>
+                <h3 class="feature-title">Réservation Instantanée</h3>
+                <p class="feature-description">
+                    Réservez votre rendez-vous en quelques clics, 24h/24 et 7j/7
+                </p>
+            </div>
+
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">✅</div>
+                <h3 class="feature-title">Professionnels Vérifiés</h3>
+                <p class="feature-description">
+                    Tous nos professionnels sont vérifiés et certifiés pour votre sécurité
+                </p>
+            </div>
+
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">⭐</div>
+                <h3 class="feature-title">Avis Authentiques</h3>
+                <p class="feature-description">
+                    Consultez les avis réels de patients pour faire le meilleur choix
+                </p>
+            </div>
+
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">💬</div>
+                <h3 class="feature-title">Support 24/7</h3>
+                <p class="feature-description">
+                    Notre équipe est disponible à tout moment pour vous assister
+                </p>
+            </div>
+
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">🔒</div>
+                <h3 class="feature-title">Données Sécurisées</h3>
+                <p class="feature-description">
+                    Vos informations médicales sont protégées et confidentielles
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="categories-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-badge">🏥 Nos Services</span>
+            <h2 class="section-title">Trouvez ce dont vous avez besoin</h2>
+            <p class="section-description">
+                Une gamme complète de services de santé à votre disposition
+            </p>
+        </div>
+
+        <div class="categories-grid">
+            <div class="category-card animate-on-scroll" *ngFor="let cat of categories"
+                (click)="filterByCategory(cat.name)">
+                <span class="category-icon">{{ getIconForCategory(cat.name) }}</span>
+                <h3 class="category-title">{{ cat.name }}</h3>
+                <p class="category-subtitle">{{ cat.arabicName || translateCategory(cat.name) }}</p>
+                <span class="category-count">Disponibles</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it Works -->
+<section class="how-it-works" id="how-it-works">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-badge">📋 Processus Simple</span>
+            <h2 class="section-title">Comment ça marche ?</h2>
+            <p class="section-description">
+                Réservez votre rendez-vous en 4 étapes simples
+            </p>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-card animate-on-scroll">
+                <div class="step-number">1</div>
+                <h3 class="step-title">Recherchez</h3>
+                <p class="step-description">
+                    Trouvez le professionnel de santé qui correspond à vos besoins
+                </p>
+            </div>
+
+            <div class="step-card animate-on-scroll">
+                <div class="step-number">2</div>
+                <h3 class="step-title">Comparez</h3>
+                <p class="step-description">
+                    Consultez les profils, avis et disponibilités en temps réel
+                </p>
+            </div>
+
+            <div class="step-card animate-on-scroll">
+                <div class="step-number">3</div>
+                <h3 class="step-title">Réservez</h3>
+                <p class="step-description">
+                    Prenez rendez-vous en ligne instantanément 24h/24
+                </p>
+            </div>
+
+            <div class="step-card animate-on-scroll">
+                <div class="step-number">4</div>
+                <h3 class="step-title">Consultez</h3>
+                <p class="step-description">
+                    Recevez des rappels et gérez facilement vos rendez-vous
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials-section" id="testimonials">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-badge">💬 Témoignages</span>
+            <h2 class="section-title">Ce que disent nos utilisateurs</h2>
+            <p class="section-description">
+                Des milliers de patients satisfaits à travers la Tunisie
+            </p>
+        </div>
+
+        <div class="testimonials-grid">
+            <div class="testimonial-card animate-on-scroll">
+                <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+                <p class="testimonial-text">
+                    "MediConnect a révolutionné ma façon de prendre rendez-vous.
+                    Plus besoin d'attendre au téléphone pendant des heures !"
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">AM</div>
+                    <div class="author-info">
+                        <h4>Amira Mansour</h4>
+                        <p>Tunis</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="testimonial-card animate-on-scroll">
+                <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+                <p class="testimonial-text">
+                    "Interface très intuitive et professionnels de qualité.
+                    J'ai trouvé un excellent cardiologue grâce à cette plateforme."
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">KB</div>
+                    <div class="author-info">
+                        <h4>Karim Ben Ali</h4>
+                        <p>Sfax</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="testimonial-card animate-on-scroll">
+                <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+                <p class="testimonial-text">
+                    "Service client exceptionnel et réservation ultra rapide.
+                    Je recommande vivement MediConnect à tous !"
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">SM</div>
+                    <div class="author-info">
+                        <h4>Sarra Mezzi</h4>
+                        <p>Sousse</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2 class="cta-title">Prêt à prendre soin de votre santé ?</h2>
+            <p class="cta-description">
+                Rejoignez des milliers de Tunisiens qui font confiance à MediConnect
+            </p>
+            <div class="cta-buttons">
+                <button class="btn btn-white btn-large" routerLink="/professionals">
+                    <span>📋</span>
+                    Commencer Maintenant
+                </button>
+                <button class="btn btn-outline btn-large" style="border-color: white; color: white;">
+                    <span>📱</span>
+                    Télécharger l'App
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer is handled by main layout usually, but I'll add a simplified one if needed or skip if it's external -->

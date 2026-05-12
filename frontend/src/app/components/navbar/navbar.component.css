@@ -1,0 +1,765 @@
+/* ===========================
+   VARIABLES
+   =========================== */
+:root {
+    --medical-primary: #0EA5E9;
+    --medical-accent: #8B5CF6;
+    --medical-text: #1E293B;
+    --medical-light: #F0F9FF;
+    --medical-border: #E2E8F0;
+    --medical-danger: #EF4444;
+    --medical-success: #10B981;
+    --sidebar-bg-start: #6B7FFF;
+    --sidebar-bg-end: #4A5FD8;
+    --shadow-nav: 0 4px 20px rgba(14, 165, 233, 0.1);
+}
+
+.navbar {
+    background: white;
+    box-shadow: var(--shadow-nav);
+    position: fixed;
+    width: 100%;
+    top: 0;
+    z-index: 1300;
+    border-bottom: 3px solid var(--medical-primary);
+}
+
+/* Top bar */
+.header-top-bar {
+    background: linear-gradient(135deg, var(--medical-primary), var(--medical-accent));
+    color: white;
+    padding: 0.5rem 0;
+    font-size: 0.82rem;
+}
+
+.top-bar-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.contact-info {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+}
+
+.separator {
+    opacity: 0.5;
+}
+
+/* Main nav */
+.main-nav-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0.8rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    cursor: pointer;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.logo-circle {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--medical-primary), var(--medical-accent));
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 8px 16px rgba(14, 165, 233, 0.25);
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.navbar-brand:hover .logo-circle {
+    transform: translateY(-2px) rotate(5deg);
+    box-shadow: 0 12px 20px rgba(14, 165, 233, 0.35);
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.brand-name {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--medical-primary) 0%, var(--medical-accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+}
+
+.brand-tagline {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #64748b;
+    letter-spacing: 0.2px;
+}
+
+/* Nav links publics */
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 0.3rem;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--medical-text);
+    font-weight: 500;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--medical-primary);
+    background: rgba(14, 165, 233, 0.07);
+}
+
+/* Actions à droite */
+.nav-actions {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+}
+
+.btn-login {
+    background: transparent;
+    border: 2px solid var(--medical-primary);
+    color: var(--medical-primary);
+    padding: 0.5rem 1.2rem;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.btn-login:hover {
+    background: var(--medical-primary);
+    color: white;
+}
+
+.btn-signup-nav {
+    background: transparent;
+    border: 2px solid var(--medical-accent);
+    color: var(--medical-accent);
+    padding: 0.5rem 1.2rem;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.btn-signup-nav:hover {
+    background: var(--medical-accent);
+    color: white;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+/* ===========================
+   USER PROFILE MINI (connecté)
+   =========================== */
+.user-section {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: relative;
+}
+
+.user-profile-mini {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    cursor: pointer;
+    padding: 0.4rem 0.9rem;
+    border-radius: 30px;
+    background: var(--medical-light);
+    border: 1.5px solid var(--medical-border);
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.user-profile-mini:hover {
+    background: #dbeafe;
+    border-color: var(--medical-primary);
+}
+
+.avatar-mini {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--medical-primary), var(--medical-accent));
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.user-name-mini {
+    font-weight: 600;
+    color: var(--medical-text);
+    font-size: 0.9rem;
+}
+
+.dropdown-arrow {
+    font-size: 0.7rem;
+    color: #64748b;
+    transition: transform 0.2s ease;
+}
+
+.user-profile-mini.open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+/* ===========================
+   MEGA DROPDOWN - MENU CONNECTÉ
+   =========================== */
+.user-dropdown {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    width: 340px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 4px 20px rgba(14, 165, 233, 0.1);
+    border: 1px solid var(--medical-border);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    pointer-events: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2000;
+    overflow-y: auto;
+    max-height: 85vh;
+    scrollbar-width: thin;
+    scrollbar-color: var(--medical-primary) transparent;
+}
+
+.user-dropdown::-webkit-scrollbar {
+    width: 6px;
+}
+
+.user-dropdown::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.user-dropdown::-webkit-scrollbar-thumb {
+    background-color: var(--medical-primary);
+    border-radius: 20px;
+    border: 2px solid transparent;
+}
+
+.user-dropdown.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+}
+
+/* Header du dropdown */
+.dropdown-profile-header {
+    background: linear-gradient(135deg, #6B7FFF, #4A5FD8) !important;
+    padding: 1.4rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dropdown-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: white;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.online-dot {
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    width: 12px;
+    height: 12px;
+    background: #10B981;
+    border: 2px solid white;
+    border-radius: 50%;
+}
+
+.dropdown-user-info h4 {
+    color: white;
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+}
+
+.dropdown-user-info p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.8rem;
+}
+
+.dropdown-role-badge {
+    margin-top: 0.4rem;
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 0.15rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+/* Sections du menu */
+.dropdown-section {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--medical-border);
+}
+
+.dropdown-section:last-child {
+    border-bottom: none;
+}
+
+.dropdown-section-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #94a3b8;
+    padding: 0.3rem 1.2rem 0.5rem;
+}
+
+/* Items du menu */
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.7rem 1.2rem;
+    color: var(--medical-text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+}
+
+.dropdown-item:hover {
+    background: var(--medical-light);
+    color: var(--medical-primary);
+}
+
+.dropdown-item:hover .di-icon {
+    color: var(--medical-primary);
+}
+
+.di-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.di-icon.blue {
+    background: rgba(14, 165, 233, 0.1);
+    color: var(--medical-primary);
+}
+
+.di-icon.purple {
+    background: rgba(139, 92, 246, 0.1);
+    color: var(--medical-accent);
+}
+
+.di-icon.green {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.di-icon.orange {
+    background: rgba(249, 115, 22, 0.1);
+    color: #f97316;
+}
+
+.di-icon.pink {
+    background: rgba(236, 72, 153, 0.1);
+    color: #ec4899;
+}
+
+.di-label {
+    flex: 1;
+}
+
+.di-badge {
+    background: var(--medical-primary);
+    color: white;
+    padding: 0.15rem 0.55rem;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.di-badge.pro {
+    background: var(--medical-primary);
+}
+
+.di-badge.new {
+    background: #10b981;
+}
+
+.di-badge.count {
+    background: #f97316;
+}
+
+/* Sous-menu rendez-vous */
+.sub-section {
+    background: #f8fafc;
+    margin: 0;
+    padding: 0;
+    display: none;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+}
+
+.sub-section.open {
+    display: block;
+    max-height: 200px;
+    padding: 0.4rem 0;
+}
+
+.sub-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem 1.2rem 0.5rem 2.8rem;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 700;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+}
+
+.avatar-img {
+    width: 32px;
+    height: 32px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.sub-dropdown-item:hover {
+    color: var(--medical-primary);
+    background: rgba(14, 165, 233, 0.05);
+}
+
+.sub-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    transition: background 0.15s;
+}
+
+.sub-dropdown-item:hover .sub-dot {
+    background: var(--medical-primary);
+}
+
+/* Chevron toggle */
+.chevron {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    transition: transform 0.2s ease;
+}
+
+.chevron.open {
+    transform: rotate(180deg);
+}
+
+/* Bouton déconnexion */
+.dropdown-item.logout {
+    color: var(--medical-danger);
+}
+
+.dropdown-item.logout:hover {
+    background: #fef2f2;
+    color: var(--medical-danger);
+}
+
+.dropdown-item.logout .di-icon {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--medical-danger);
+}
+
+/* ===========================
+   HAMBURGER MOBILE
+   =========================== */
+.hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 0.5rem;
+    border: none;
+    background: none;
+}
+
+.hamburger span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--medical-text);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+/* ===========================
+   MOBILE MENU
+   =========================== */
+.mobile-menu {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2000;
+}
+
+.mobile-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+}
+
+.mobile-panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 300px;
+    height: 100%;
+    background: linear-gradient(165deg, #6B7FFF, #4A5FD8);
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.2);
+}
+
+.mobile-menu.open .mobile-panel {
+    transform: translateX(0);
+}
+
+.mobile-menu.open {
+    display: block;
+}
+
+.mobile-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mobile-close {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    cursor: pointer;
+}
+
+.mobile-user-info {
+    padding: 1.2rem 1.5rem;
+    background: rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.mobile-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: white;
+    font-size: 1.1rem;
+}
+
+.mobile-user-name {
+    color: white;
+    font-weight: 600;
+}
+
+.mobile-user-email {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+}
+
+.mobile-section-label {
+    padding: 0.8rem 1.5rem 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.mobile-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.5rem;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    text-decoration: none;
+    transition: background 0.18s ease;
+    position: relative;
+}
+
+.mobile-item:hover,
+.mobile-item.active {
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+}
+
+.mobile-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: white;
+    border-radius: 0 4px 4px 0;
+}
+
+.mobile-badge {
+    margin-left: auto;
+    background: rgba(255, 255, 255, 0.25);
+    color: white;
+    padding: 0.15rem 0.55rem;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.mobile-badge.pro {
+    background: var(--medical-primary);
+}
+
+.mobile-sub {
+    background: rgba(0, 0, 0, 0.1);
+    display: none;
+}
+
+.mobile-sub.open {
+    display: block;
+}
+
+.mobile-sub-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.65rem 1.5rem 0.65rem 3.2rem;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+}
+
+.mobile-sub-item:hover {
+    color: white;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.mobile-divider {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    margin: 0.5rem 0;
+}
+
+.mobile-logout {
+    color: #fca5a5 !important;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+
+    .nav-links,
+    .header-top-bar {
+        display: none;
+    }
+
+    .hamburger {
+        display: flex;
+    }
+
+    .nav-actions .btn-login,
+    .nav-actions .btn-signup-nav {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .user-name-mini {
+        display: none;
+    }
+}

@@ -1,0 +1,23 @@
+<div class="dashboard-container" [class.sidebar-active]="isSidebarActive">
+    <div class="dashboard-bg-decoration decoration-1"></div>
+    <div class="dashboard-bg-decoration decoration-2"></div>
+
+
+    <div class="dashboard-body">
+        <!-- Sidebar Component -->
+        <app-sidebar [isActive]="isSidebarActive" [class.active]="isSidebarActive" [activeMenu]="activeMenu"
+            (menuChange)="setActiveMenu($event)" (toggle)="toggleSidebar()" (logoutEvent)="logout()">
+        </app-sidebar>
+
+        <!-- Sidebar Overlay for mobile -->
+        <div class="sidebar-overlay" [class.active]="isSidebarActive" (click)="toggleSidebar()"></div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Content Area -->
+            <div class="content-area">
+                <router-outlet></router-outlet>
+            </div>
+        </main>
+    </div>
+</div>
